@@ -30,6 +30,12 @@ export class AdminComponent implements OnInit {
   // AI suggestion for new impact
   impactSuggestion: { niveau: string, confidence?: number, source?: string } | null = null;
 
+  // Semantic search (Impacts)
+  semanticQuestion: string = '';
+  semanticSparql: string | null = null;
+  semanticResponse: any = null;
+  semanticLoading: boolean = false;
+
   // Pending deletion
   pendingDelete: { type: 'maladie' | 'traitement' | 'impact'; name: string } | null = null;
 
@@ -210,6 +216,38 @@ export class AdminComponent implements OnInit {
     if (!this.impactSuggestion) return;
     this.impactForm.patchValue({ niveauImpact: this.impactSuggestion.niveau });
     this.impactSuggestion = null;
+  }
+
+  // Semantic search: ask backend to translate question -> SPARQL and run it
+  askImpact() {
+    const q = (this.semanticQuestion || '').trim();
+    if (!q) {
+      this.notify.show('error', 'Entrez une question pour la recherche sémantique.');
+      return;
+    }
+    this.semanticLoading = true;
+    this.semanticSparql = null;
+    this.semanticResponse = null;
+
+    this.http.post<any>(`${this.backend}/ask/impact`, { question: q }).subscribe({
+      next: (d) => {
+        // backend returns { sparql: '...', response: <fuseki json> }
+        this.semanticSparql = d?.sparql || null;
+        this.semanticResponse = d?.response || d?.results || d || null;
+        this.semanticLoading = false;
+      },
+      error: (e) => {
+        this.semanticLoading = false;
+        this.notify.show('error', 'Erreur recherche sémantique: ' + (e.error?.error || e.message));
+      }
+    });
+  }
+
+  clearSemantic() {
+    this.semanticQuestion = '';
+    this.semanticSparql = null;
+    this.semanticResponse = null;
+    this.semanticLoading = false;
   }
 
   startEditImpact(impact: any) {

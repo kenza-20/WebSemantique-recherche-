@@ -98,6 +98,44 @@
     </section>
   </div>
 
+  <!-- Recherche sémantique dédiée aux Impacts -->
+  <section class="manage-box">
+    <h3>Recherche sémantique (Impacts)</h3>
+    <div class="semantic-row">
+  <input [(ngModel)]="semanticQuestion" placeholder='Posez une question (ex: Quel est le niveau pour DéchetsChimiques)' />
+      <button class="btn" (click)="askImpact()" [disabled]="semanticLoading">Rechercher</button>
+      <button class="btn ghost" (click)="clearSemantic()">Effacer</button>
+    </div>
+    <div *ngIf="semanticLoading" class="muted">Recherche en cours…</div>
+
+    <div *ngIf="semanticSparql" class="sparql-box">
+      <h4>Requête SPARQL générée</h4>
+      <pre>{{ semanticSparql }}</pre>
+    </div>
+
+    <div *ngIf="semanticResponse" class="results-box">
+      <h4>Résultats</h4>
+      <!-- If Fuseki JSON bindings structure exists, show a friendly table -->
+      <div *ngIf="semanticResponse.results && semanticResponse.results.bindings">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th *ngFor="let v of (semanticResponse.head?.vars || [])">{{ v }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of semanticResponse.results.bindings">
+              <td *ngFor="let v of (semanticResponse.head?.vars || [])">{{ row[v]?.value }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div *ngIf="!(semanticResponse.results && semanticResponse.results.bindings)">
+        <pre>{{ semanticResponse | json }}</pre>
+      </div>
+    </div>
+  </section>
+
   <!-- Inline delete confirmation -->
   <div *ngIf="pendingDelete" class="confirm-box">
     <p>Confirmer la suppression de {{ pendingDelete.type }} '<strong>{{ pendingDelete.name }}</strong>' ?</p>

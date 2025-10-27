@@ -1151,6 +1151,209 @@ def ai_classify_impact():
     # compute a naive confidence
     conf = 0.6 + 0.1 * min(best_score, 3)
     return jsonify({'niveau': best, 'confidence': round(conf, 2), 'source': 'heuristic'})
+
+
+def to_local_resource_name(text: str) -> str:
+    """Convert a free-text impact name to a plausible local resource name used in the ontology.
+    e.g. 'Déchets chimiques' -> 'DéchetsChimiques' (remove accents, capitalize words, remove non-alnum)
+    """
+    if not text:
+        return ''
+    s = unidecode.unidecode(text)
+    # split on non word characters
+    parts = re.split(r"[^A-Za-z0-9]+", s)
+    cleaned = ''.join(p.capitalize() for p in parts if p)
+    # Ensure it doesn't start with a digit
+    if re.match(r'^[0-9]', cleaned):
+        cleaned = 'I' + cleaned
+    return cleaned
+
+
+def question_to_sparql_impact(question: str):
+    """Simple heuristic to convert a natural-language question into a SPARQL query
+    focused on the ImpactEnvironnemental entity.
+
+    Supported intents:
+    - Ask for properties of a named impact: "Quel est le niveau d'impact pour 'Déchets chimiques'?"
+      -> SELECT ?p ?o WHERE { untitled-ontology-5:DéchetsChimiques ?p ?o . }
+    - List impacts by level: "Quels impacts ont un niveau élevé?" -> SELECT ?i ?niv WHERE { ?i a ImpactEnvironnemental . ?i niveauImpact "élevé" }
+    - List all impacts: "Liste des impacts" -> SELECT ?i ?niv WHERE { ?i a ImpactEnvironnemental . OPTIONAL { ?i niveauImpact ?niv } }
+    Returns a dict with keys: 'query' and 'intent'
+    """
+    if not question or not question.strip():
+        return None
+
+    q_norm = unidecode.unidecode(question.lower())
+
+    # detect level words
+    level = None
+    for w in ('élevé', 'elevé', 'eleve', 'élevée', 'élevés', 'élevées', 'élev', 'haut', 'haute'):
+        if w in q_norm:
+            level = 'élevé'
+            break
+    for w in ('moyen', 'moyenne', 'moyens', 'moyennes'):
+        if w in q_norm:
+            level = 'moyen'
+            break
+    for w in ('faible', 'faibles'):
+        if w in q_norm:
+            level = 'faible'
+            break
+
+    # Normalize typographic quotes to straight quotes for robust matching
+    q_clean = question.replace('“', '"').replace('”', '"').replace("‘", "'").replace("’", "'")
+
+    # capture quoted phrase if provided (we normalized typographic quotes above)
+    m = re.search(r"'([^']+)'|\"([^\"]+)\"", q_clean)
+    impact_name = None
+    if m:
+        impact_name = m.group(1) or m.group(2)
+    else:
+        # Try common prepositions: 'pour X', 'de X', 'du X', 'des X'
+        m2 = re.search(r"(?:pour|pour le|pour la|pour l'|de|du|des|d')\s+['\"]?([^'\"]+?)['\"]?(?:\?|\.|$)", q_clean, flags=re.IGNORECASE)
+        if m2:
+            impact_name = m2.group(1)
+        else:
+            # fallback: use spaCy named entities or noun chunks (prefer longer chunks)
+            try:
+                doc = nlp(q_clean)
+                # prefer named entities (WORK_OF_ART, ORG, LOC, MISC)
+                for ent in doc.ents:
+                    impact_name = ent.text
+                    break
+                if not impact_name:
+                    # choose the longest noun chunk that's not just 'impact' or 'niveau'
+                    best_chunk = None
+                    for chunk in doc.noun_chunks:
+                        t = chunk.text.strip()
+                        if t.lower() in ('impact', "niveau", "niveau d'impact", "niveau d impact"):
+                            continue
+                        if not best_chunk or len(t) > len(best_chunk):
+                            best_chunk = t
+                    impact_name = best_chunk
+            except Exception:
+                impact_name = None
+
+    # clean extracted name
+    if impact_name:
+        impact_name = impact_name.strip().strip('"').strip("'")
+        # remove surrounding prepositions/articles if present
+        impact_name = re.sub(r'^(le|la|les|l\'|l\"|un|une|des|du|de|pour)\s+', '', impact_name, flags=re.IGNORECASE).strip()
+        # remove generic words that can leak into extraction (e.g. 'impact', 'niveau', 'pour')
+        toks = re.findall(r"\w+", impact_name, flags=re.UNICODE)
+        stopwords = {'impact', 'impacts', 'niveau', 'niveaudimpact', 'niveau', 'pour', 'quel', 'quelle', 'est', 'le', 'la', 'les', 'du', 'de', 'des', 'a', 'à'}
+        filtered = [t for t in toks if t.lower() not in stopwords]
+        if filtered:
+            impact_name = ' '.join(filtered)
+        else:
+            # if nothing meaningful remains, discard the extracted name
+            impact_name = None
+
+    # If impact name extracted -> try to resolve to a resource
+    if impact_name:
+        # two candidate local names: unidecoded and preserved (keep accents)
+        local = to_local_resource_name(impact_name)
+        parts = re.split(r"[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+", impact_name)
+        preserved = ''.join(p.capitalize() for p in parts if p)
+
+        # Try ASK for preserved then unidecoded
+        chosen = None
+        try:
+            ask_q_pres = f"{PREFIX}\nASK WHERE {{ untitled-ontology-5:{preserved} ?p ?o . }}"
+            if ask_fuseki(ask_q_pres):
+                chosen = preserved
+            else:
+                ask_q_local = f"{PREFIX}\nASK WHERE {{ untitled-ontology-5:{local} ?p ?o . }}"
+                if ask_fuseki(ask_q_local):
+                    chosen = local
+        except Exception:
+            chosen = None
+
+        # If still not found, fetch all impacts and try to match by unaccented substring
+        if not chosen:
+            try:
+                list_q = f"{PREFIX}\nSELECT ?i WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . }}"
+                all_impacts = query_fuseki(list_q) or []
+                target_norm = unidecode.unidecode(impact_name).lower()
+                for b in all_impacts:
+                    uri = b.get('i')
+                    name = uri.split('#')[-1] if '#' in uri else uri.split('/')[-1]
+                    if unidecode.unidecode(name).lower().find(target_norm) != -1:
+                        chosen = name
+                        break
+            except Exception:
+                chosen = None
+
+        if chosen:
+            sparql_q = f"{PREFIX}\nSELECT ?p ?o WHERE {{ untitled-ontology-5:{chosen} ?p ?o . }}"
+        else:
+            # fallback: regex match on URI strings to find candidate individuals
+            # avoid using re.escape (it inserts backslashes before spaces and other chars
+            # which break SPARQL). Only escape double quotes for safe embedding.
+            safe = unidecode.unidecode(impact_name)
+            safe = safe.replace('"', '\\"')
+            # perform a case-insensitive regex on the URI string
+            sparql_q = f"{PREFIX}\nSELECT ?i ?niv WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?i untitled-ontology-5:niveauImpact ?niv }} FILTER(regex(str(?i), \"{safe}\", 'i')) }} LIMIT 50"
+
+        return {'intent': 'get_properties', 'query': sparql_q, 'resource': impact_name}
+
+    # If user asked for impacts filtered by level
+    if level:
+        sparql_q = f"{PREFIX}\nSELECT ?i ?niv WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . ?i untitled-ontology-5:niveauImpact \"{level}\" . }}"
+        return {'intent': 'filter_by_level', 'query': sparql_q, 'level': level}
+
+    # default: list all impacts with optional niveau
+    sparql_q = f"{PREFIX}\nSELECT ?i ?niv WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?i untitled-ontology-5:niveauImpact ?niv }} }}"
+    return {'intent': 'list_all', 'query': sparql_q}
+
+
+@app.route('/ask/impact', methods=['POST'])
+def ask_impact():
+    """Endpoint: POST /ask/impact
+    Body: { "question": "..." }
+    Returns: { question, SPARQL, intent, response }
+    """
+    data = request.get_json() or {}
+    question = data.get('question')
+    if not question or not str(question).strip():
+        return jsonify({'error': "Le champ 'question' est requis."}), 400
+
+    sparql_entry = question_to_sparql_impact(question)
+    if not sparql_entry:
+        return jsonify({'error': "Impossible de traiter la question."}), 400
+
+    q = sparql_entry['query']
+    res = query_fuseki(q)
+    if res is None:
+        return jsonify({'error': f'Cannot reach Fuseki at {FUSEKI_ENDPOINT}'}), 503
+
+    # Convert any URI values in the result to readable local names (avoid returning full links)
+    def uri_to_readable(val: str) -> str:
+        if not isinstance(val, str):
+            return val
+        if val.startswith('http'):
+            name = val.split('#')[-1] if '#' in val else val.split('/')[-1]
+            name = name.replace('_', ' ')
+            name = re.sub(r'(?<=[a-zÀ-ÿ])(?=[A-Z])', ' ', name)
+            return name
+        return val
+
+    readable = []
+    try:
+        for row in (res or []):
+            new_row = {}
+            for k, v in row.items():
+                new_row[k] = uri_to_readable(v)
+            readable.append(new_row)
+    except Exception:
+        readable = res if res else []
+
+    return jsonify({
+        'question': question,
+        'intent': sparql_entry.get('intent'),
+        'SPARQL': q,
+        'response': readable
+    })
     
 @app.route('/ai/test-new-endpoint', methods=['GET'])
 def test_new_endpoint():
@@ -1174,5 +1377,136 @@ def test_new_endpoint():
         })
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+
+@app.route('/ai/question-to-sparql', methods=['POST'])
+def ai_question_to_sparql():
+    """AI-style helper that analyzes a natural language question and returns:
+    - extracted entity (if any), relation candidate, question type (who/what/where/etc.)
+    - one or more SPARQL queries constructed heuristically
+    - execution result for the chosen query (if Fuseki reachable)
+
+    Body: { "question": "..." }
+    """
+    data = request.get_json() or {}
+    question = (data.get('question') or '').strip()
+    if not question:
+        return jsonify({'error': "Le champ 'question' est requis."}), 400
+
+    q_lower = question.lower()
+    # question type
+    qtype = 'unknown'
+    if q_lower.startswith('qui'):
+        qtype = 'who'
+    elif q_lower.startswith('quoi') or q_lower.startswith("quel") or q_lower.startswith("quelle"):
+        qtype = 'what'
+    elif q_lower.startswith('où') or q_lower.startswith('ou'):
+        qtype = 'where'
+    elif q_lower.startswith('quand'):
+        qtype = 'when'
+    elif q_lower.startswith('combien') or q_lower.startswith('quel est le nombre'):
+        qtype = 'how_many'
+
+    # extract quoted entity first (handle typographic quotes)
+    m = re.search(r"['\u2018\u2019]([^'\u2018\u2019]+)['\u2018\u2019]|\"([^\"]+)\"", question)
+    entity_text = None
+    if m:
+        entity_text = m.group(1) or m.group(2)
+    else:
+        # try patterns like "du livre X", "de la ville X", "du film X" etc.
+        m2 = re.search(r"(?:du|de la|de l'|de|pour|sur|à)\s+['\"]?([^'\"]+?)['\"]?(?:\?|\.|$)", question, flags=re.IGNORECASE)
+        if m2:
+            entity_text = m2.group(1)
+        else:
+            # spaCy fallback: named entity or noun chunk
+            try:
+                doc = nlp(question)
+                for ent in doc.ents:
+                    entity_text = ent.text
+                    break
+                if not entity_text:
+                    for chunk in doc.noun_chunks:
+                        # skip short generic nouns at start (ex: 'le niveau')
+                        if len(chunk.text.split()) >= 1:
+                            entity_text = chunk.text
+                            break
+            except Exception:
+                entity_text = None
+
+    # relation candidate: find meaningful noun/lemma excluding the entity words and question words
+    relation = None
+    try:
+        doc = nlp(question)
+        candidate_nouns = [tok.lemma_ for tok in doc if tok.pos_ in ('NOUN', 'PROPN')]
+        # remove tokens that belong to the entity_text
+        if entity_text:
+            ent_tokens = set([t.lower() for t in re.findall(r"\w+", entity_text)])
+            candidate_nouns = [n for n in candidate_nouns if n.lower() not in ent_tokens and n.lower() not in ('niveau','impact','impacts')]
+        if candidate_nouns:
+            relation = candidate_nouns[0]
+    except Exception:
+        relation = None
+
+    # build candidate SPARQL queries
+    candidates = []
+    # prefer exact resource lookup if entity present
+    if entity_text:
+        local = to_local_resource_name(entity_text)
+        # candidate 1: resource-based
+        q1 = f"{PREFIX}\nSELECT ?p ?o WHERE {{ untitled-ontology-5:{local} ?p ?o . }}"
+        candidates.append({'type': 'resource', 'label': local, 'sparql': q1})
+        # candidate 2: regex-based search on subject/object strings
+        safe_entity = re.escape(entity_text)
+        q2 = f"{PREFIX}\nSELECT ?s ?p ?o WHERE {{ ?s ?p ?o . FILTER(regex(str(?s), \"{safe_entity}\", 'i') || regex(str(?o), \"{safe_entity}\", 'i')) }} LIMIT 50"
+        candidates.append({'type': 'regex', 'label': entity_text, 'sparql': q2})
+    elif relation:
+        # try to interpret relation as a property name
+        prop = to_local_resource_name(relation)
+        q = f"{PREFIX}\nSELECT ?s ?o WHERE {{ ?s untitled-ontology-5:{prop} ?o . }} LIMIT 100"
+        candidates.append({'type': 'property', 'label': prop, 'sparql': q})
+    else:
+        # fallback: list all impacts (domain-specific fallback)
+        q = f"{PREFIX}\nSELECT ?i ?niv WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?i untitled-ontology-5:niveauImpact ?niv }} }} LIMIT 200"
+        candidates.append({'type': 'list_impacts', 'label': 'ImpactEnvironnemental', 'sparql': q})
+
+    # choose best candidate by checking existence with ASK when possible
+    chosen = None
+    chosen_res = None
+    for c in candidates:
+        # for resource/property types, try ASK existence for a quick win
+        if c['type'] in ('resource', 'property'):
+            ask_q = None
+            if c['type'] == 'resource':
+                ask_q = f"{PREFIX}\nASK WHERE {{ untitled-ontology-5:{c['label']} ?p ?o . }}"
+            else:
+                ask_q = f"{PREFIX}\nASK WHERE {{ ?s untitled-ontology-5:{c['label']} ?o . }} LIMIT 1"
+            try:
+                exists = ask_fuseki(ask_q)
+                if exists:
+                    chosen = c
+                    break
+            except Exception:
+                pass
+        # default: pick first candidate
+        if not chosen:
+            chosen = c
+
+    # execute chosen sparql
+    response = None
+    if chosen:
+        try:
+            response = query_fuseki(chosen['sparql'])
+        except Exception:
+            response = None
+
+    return jsonify({
+        'question': question,
+        'question_type': qtype,
+        'entity': entity_text,
+        'relation': relation,
+        'candidates': [{'type': c['type'], 'label': c['label'], 'sparql': c['sparql']} for c in candidates],
+        'chosen': {'type': chosen['type'], 'label': chosen['label'], 'sparql': chosen['sparql']} if chosen else None,
+        'response': response if response is not None else []
+    })
 if __name__ == "__main__":
     app.run(debug=True)
