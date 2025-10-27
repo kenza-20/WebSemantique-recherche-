@@ -41,8 +41,55 @@
       </ul>
     </section>
 
+
+<section class="manage-box">
+      <h3>Recherche sémantique (Environnements)</h3>
+      <div class="semantic-row">
+        <input [(ngModel)]="envSemanticQuestion" placeholder='Ex: Quels sont les impacts pour "Eau" ?' />
+        <button class="btn" (click)="askEnvironnement()" [disabled]="envSemanticLoading">Rechercher</button>
+        <button class="btn ghost" (click)="clearEnvSemantic()">Effacer</button>
+      </div>
+      <div *ngIf="envSemanticLoading" class="muted">Recherche en cours…</div>
+
+      <div *ngIf="envSemanticSparql" class="sparql-box">
+        <h4>Requête SPARQL générée</h4>
+        <pre>{{ envSemanticSparql }}</pre>
+      </div>
+
+      <div *ngIf="envSemanticResponse" class="results-box">
+        <h4>Résultats</h4>
+        <div *ngIf="envSemanticResponse.answer">
+          <p><strong>Réponse:</strong> {{ envSemanticResponse.answer }}</p>
+          <h5>Détails bruts</h5>
+          <pre>{{ envSemanticResponse.raw | json }}</pre>
+        </div>
+        <div *ngIf="!(envSemanticResponse.answer)">
+          <div *ngIf="envSemanticResponse.results && envSemanticResponse.results.bindings">
+            <table class="result-table">
+              <thead>
+                <tr>
+                  <th *ngFor="let v of (envSemanticResponse.head?.vars || [])">{{ v }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of envSemanticResponse.results.bindings">
+                  <td *ngFor="let v of (envSemanticResponse.head?.vars || [])">{{ row[v]?.value }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div *ngIf="!(envSemanticResponse.results && envSemanticResponse.results.bindings)">
+            <pre>{{ envSemanticResponse | json }}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="manage-box">
       <h3>Traitements</h3>
+
+    <!-- Recherche sémantique dédiée aux Environnements -->
+    
       <form [formGroup]="traitementForm" class="create-row" (ngSubmit)="createTraitement()">
         <input formControlName="name" placeholder="Nom (ex: Insuline) - pas d'espaces" />
         <input formControlName="label" placeholder="Label (aNomT) - affichage" />

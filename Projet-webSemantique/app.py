@@ -668,6 +668,33 @@ def list_impacts():
     return jsonify(out)
 
 
+@app.route('/environnements', methods=['GET'])
+def list_environnements():
+    """List all Environnement individuals and their linked impacts (if any).
+    Useful for debugging name conventions in the Fuseki dataset.
+    """
+    q = f"{PREFIX}\nSELECT ?e ?imp ?niv WHERE {{ ?e a untitled-ontology-5:Environnement . OPTIONAL {{ ?e untitled-ontology-5:aPourImpact ?imp . OPTIONAL {{ ?imp untitled-ontology-5:niveauImpact ?niv }} }} }} LIMIT 500"
+    res = query_fuseki(q)
+    if res is None:
+        return jsonify({'error': f'Cannot reach Fuseki at {FUSEKI_ENDPOINT}'}), 503
+    out = []
+    for b in res:
+        euri = b.get('e')
+        ename = euri.split('#')[-1] if euri and '#' in euri else (euri.split('/')[-1] if euri else '')
+        impuri = b.get('imp')
+        impname = impuri.split('#')[-1] if impuri and '#' in impuri else (impuri.split('/')[-1] if impuri else '')
+        out.append({'environnement': ename, 'impact': impname, 'niveauImpact': b.get('niv', '')})
+    # dedupe by environnement
+    dedup = {}
+    for row in out:
+        env = row['environnement']
+        if env not in dedup:
+            dedup[env] = {'environnement': env, 'impacts': []}
+        if row['impact']:
+            dedup[env]['impacts'].append({'impact': row['impact'], 'niveauImpact': row.get('niveauImpact', '')})
+    return jsonify(list(dedup.values()))
+
+
 @app.route('/impact/<string:name>', methods=['GET'])
 def get_impact(name):
     q = f"{PREFIX}\nSELECT ?p ?o WHERE {{ untitled-ontology-5:{name} ?p ?o . }}"
@@ -1284,16 +1311,28 @@ def question_to_sparql_impact(question: str):
             except Exception:
                 chosen = None
 
+        # If still not found as an individual, try matching as an OWL class (subClassOf ImpactEnvironnemental)
+        # This covers cases where impacts are modeled as classes rather than individuals.
+        if not chosen:
+            try:
+                classes = find_impact_classes_matching(impact_name)
+                if classes:
+                    # Build a SPARQL that lists instances (individuals) of the matched classes
+                    # and their niveauImpact when available. Use the first matched class for now.
+                    cls = classes[0].get('class')
+                    # cls is a local name; construct query that finds individuals of that class
+                    sparql_q = f"{PREFIX}\nSELECT ?i ?niv ?label WHERE {{ ?i a untitled-ontology-5:{cls} . OPTIONAL {{ ?i untitled-ontology-5:niveauImpact ?niv }} OPTIONAL {{ ?i rdfs:label ?label }} }} LIMIT 200"
+                    return {'intent': 'class_match', 'query': sparql_q, 'resource': impact_name, 'class': cls}
+            except Exception:
+                pass
+
         if chosen:
             sparql_q = f"{PREFIX}\nSELECT ?p ?o WHERE {{ untitled-ontology-5:{chosen} ?p ?o . }}"
         else:
-            # fallback: regex match on URI strings to find candidate individuals
-            # avoid using re.escape (it inserts backslashes before spaces and other chars
-            # which break SPARQL). Only escape double quotes for safe embedding.
-            safe = unidecode.unidecode(impact_name)
-            safe = safe.replace('"', '\\"')
-            # perform a case-insensitive regex on the URI string
-            sparql_q = f"{PREFIX}\nSELECT ?i ?niv WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?i untitled-ontology-5:niveauImpact ?niv }} FILTER(regex(str(?i), \"{safe}\", 'i')) }} LIMIT 50"
+            # fallback: try matching rdfs:label (human-readable labels) or URI substring
+            # Many datasets store readable names in rdfs:label; prefer that over matching URIs.
+            safe = impact_name.replace('"', '\\"')
+            sparql_q = f"{PREFIX}\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?i ?niv ?label WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?i untitled-ontology-5:niveauImpact ?niv }} OPTIONAL {{ ?i rdfs:label ?label }} FILTER( regex(str(?label), \"{safe}\", 'i') || regex(str(?i), \"{safe}\", 'i') ) }} LIMIT 50"
 
         return {'intent': 'get_properties', 'query': sparql_q, 'resource': impact_name}
 
@@ -1304,6 +1343,295 @@ def question_to_sparql_impact(question: str):
 
     # default: list all impacts with optional niveau
     sparql_q = f"{PREFIX}\nSELECT ?i ?niv WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?i untitled-ontology-5:niveauImpact ?niv }} }}"
+    return {'intent': 'list_all', 'query': sparql_q}
+
+
+def question_to_sparql_environnement(question: str):
+    """Heuristique pour convertir une question NL en SPARQL centrée sur la classe Environnement
+
+    Intents supportés:
+    - get_properties: propriétés d'un environnement nommé -> SELECT ?p ?o WHERE { untitled-ontology-5:Env ?p ?o }
+    - find_env_by_impact: rechercher l'environnement lié à un impact donné -> SELECT ?env ?imp ?niv WHERE { ?env a :Environnement . ?env :aPourImpact untitled-ontology-5:ImpactX . OPTIONAL { untitled-ontology-5:ImpactX :niveauImpact ?niv } }
+    - list_all: lister tous les environnements et leurs impacts (optionnellement niveau)
+    """
+    if not question or not question.strip():
+        return None
+
+    q_clean = question.strip()
+    q_norm = unidecode.unidecode(q_clean.lower())
+
+    # Try to capture quoted phrase as environment name or impact name
+    m = re.search(r"'([^']+)'|\"([^\"]+)\"", q_clean)
+    candidate = None
+    if m:
+        candidate = m.group(1) or m.group(2)
+    else:
+        # spaCy fallback: named entity or noun chunk
+        try:
+            doc = nlp(q_clean)
+            for ent in doc.ents:
+                candidate = ent.text
+                break
+            if not candidate:
+                for chunk in doc.noun_chunks:
+                    t = chunk.text.strip()
+                    # skip generic words
+                    if t.lower() in ('environnement', 'impact', 'niveau'):
+                        continue
+                    candidate = t
+                    break
+        except Exception:
+            candidate = None
+
+    # If candidate extracted, decide whether it's an environment or an impact by checking existing individuals
+    if candidate:
+        # build two forms: preserved and unidecoded
+        local_env = to_local_resource_name(candidate)
+        parts = re.split(r"[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+", candidate)
+        preserved = ''.join(p.capitalize() for p in parts if p)
+
+        # Check if candidate matches an Environment individual
+        try:
+            ask_env_pres = f"{PREFIX}\nASK WHERE {{ untitled-ontology-5:{preserved} a untitled-ontology-5:Environnement . }}"
+            if ask_fuseki(ask_env_pres):
+                sparql_q = f"{PREFIX}\nSELECT ?p ?o WHERE {{ untitled-ontology-5:{preserved} ?p ?o . }}"
+                return {'intent': 'get_properties', 'query': sparql_q, 'resource': preserved}
+            ask_env_local = f"{PREFIX}\nASK WHERE {{ untitled-ontology-5:{local_env} a untitled-ontology-5:Environnement . }}"
+            if ask_fuseki(ask_env_local):
+                sparql_q = f"{PREFIX}\nSELECT ?p ?o WHERE {{ untitled-ontology-5:{local_env} ?p ?o . }}"
+                return {'intent': 'get_properties', 'query': sparql_q, 'resource': local_env}
+        except Exception:
+            pass
+
+        # Otherwise, maybe the candidate is an Impact name -> find environment(s) that have aPourImpact that impact
+        impact_local = to_local_resource_name(candidate)
+        # try preserved impact id as well
+        try:
+            ask_imp_pres = f"{PREFIX}\nASK WHERE {{ untitled-ontology-5:{preserved} a untitled-ontology-5:ImpactEnvironnemental . }}"
+            if ask_fuseki(ask_imp_pres):
+                sparql_q = f"{PREFIX}\nSELECT ?env ?imp ?niv WHERE {{ ?env a untitled-ontology-5:Environnement . ?env untitled-ontology-5:aPourImpact untitled-ontology-5:{preserved} . OPTIONAL {{ untitled-ontology-5:{preserved} untitled-ontology-5:niveauImpact ?niv }} }}"
+                return {'intent': 'find_env_by_impact', 'query': sparql_q, 'impact': preserved}
+            ask_imp_local = f"{PREFIX}\nASK WHERE {{ untitled-ontology-5:{impact_local} a untitled-ontology-5:ImpactEnvironnemental . }}"
+            if ask_fuseki(ask_imp_local):
+                sparql_q = f"{PREFIX}\nSELECT ?env ?imp ?niv WHERE {{ ?env a untitled-ontology-5:Environnement . ?env untitled-ontology-5:aPourImpact untitled-ontology-5:{impact_local} . OPTIONAL {{ untitled-ontology-5:{impact_local} untitled-ontology-5:niveauImpact ?niv }} }}"
+                return {'intent': 'find_env_by_impact', 'query': sparql_q, 'impact': impact_local}
+        except Exception:
+            pass
+
+        # If not matched as an individual impact, try matching as an Impact class and
+        # find environments that have impacts belonging to that class (or the class directly).
+        try:
+            cls_matches = find_impact_classes_matching(candidate)
+            if cls_matches:
+                cls = cls_matches[0].get('class')
+                # Build a query that finds environments whose aPourImpact is either an instance of the class
+                # or directly the class URI. Use UNION to cover both possibilities.
+                sparql_q = f"{PREFIX}\nSELECT ?env ?imp ?niv ?ilab WHERE {{ ?env a untitled-ontology-5:Environnement . {{ ?env untitled-ontology-5:aPourImpact ?imp . ?imp a untitled-ontology-5:{cls} . OPTIONAL {{ ?imp untitled-ontology-5:niveauImpact ?niv }} OPTIONAL {{ ?imp rdfs:label ?ilab }} }} UNION {{ ?env untitled-ontology-5:aPourImpact untitled-ontology-5:{cls} . }} }} LIMIT 200"
+                return {'intent': 'find_env_by_impact_class', 'query': sparql_q, 'impact_class': cls, 'resource': candidate}
+        except Exception:
+            pass
+
+        # fallback: try substring matching on individuals of ImpactEnvironnemental to find a matching impact
+        try:
+            list_imp_q = f"{PREFIX}\nSELECT ?i WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . }}"
+            imps = query_fuseki(list_imp_q) or []
+            target = unidecode.unidecode(candidate).lower()
+            for b in imps:
+                uri = b.get('i')
+                name = uri.split('#')[-1] if '#' in uri else uri.split('/')[-1]
+                if unidecode.unidecode(name).lower().find(target) != -1:
+                    sparql_q = f"{PREFIX}\nSELECT ?env ?imp ?niv WHERE {{ ?env a untitled-ontology-5:Environnement . ?env untitled-ontology-5:aPourImpact untitled-ontology-5:{name} . OPTIONAL {{ untitled-ontology-5:{name} untitled-ontology-5:niveauImpact ?niv }} }}"
+                    return {'intent': 'find_env_by_impact', 'query': sparql_q, 'impact': name}
+        except Exception:
+            pass
+
+    # default: list all environments with their impacts and optional niveaux
+    sparql_q = f"{PREFIX}\nSELECT ?env ?imp ?niv WHERE {{ ?env a untitled-ontology-5:Environnement . OPTIONAL {{ ?env untitled-ontology-5:aPourImpact ?imp . OPTIONAL {{ ?imp untitled-ontology-5:niveauImpact ?niv }} }} }}"
+    return {'intent': 'list_all', 'query': sparql_q}
+
+
+def find_impact_classes_matching(term: str):
+    """Return list of impact class local names that match the given term by label or local-name.
+    This helps when impacts are modeled as OWL classes (subclasses of ImpactEnvironnemental) rather than individuals.
+    """
+    try:
+        if not term:
+            return []
+        safe = term.replace('"', '\\"')
+        q = f"{PREFIX}\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?c ?label WHERE {{ ?c rdfs:subClassOf+ untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?c rdfs:label ?label }} FILTER( regex(str(?label), \"{safe}\", 'i') || regex(str(?c), \"{safe}\", 'i') ) }} LIMIT 200"
+        res = query_fuseki(q) or []
+        out = []
+        target_norm = unidecode.unidecode(term).lower()
+        for b in res:
+            uri = b.get('c')
+            label = b.get('label') or ''
+            name = uri.split('#')[-1] if uri and '#' in uri else (uri.split('/')[-1] if uri else '')
+            # prefer label match, but keep name
+            if label and unidecode.unidecode(label).lower().find(target_norm) != -1:
+                out.append({'class': name, 'label': label})
+            elif unidecode.unidecode(name).lower().find(target_norm) != -1:
+                out.append({'class': name, 'label': label})
+        return out
+    except Exception as e:
+        print('find_impact_classes_matching error', e)
+        return []
+
+
+def list_impacts_and_classes(limit: int = 500):
+    """Return combined list of impact candidates: individuals and subclasses.
+    Each entry: {'uri': ..., 'local': ..., 'label': ..., 'type': 'individual'|'class'}
+    """
+    out = []
+    try:
+        q_ind = f"{PREFIX}\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?i ?label WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?i rdfs:label ?label }} }} LIMIT {limit}"
+        inds = query_fuseki(q_ind) or []
+        for b in inds:
+            uri = b.get('i')
+            label = b.get('label') or ''
+            name = uri.split('#')[-1] if uri and '#' in uri else (uri.split('/')[-1] if uri else '')
+            out.append({'uri': uri, 'local': name, 'label': label, 'type': 'individual'})
+
+        q_cls = f"{PREFIX}\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?c ?label WHERE {{ ?c rdfs:subClassOf+ untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?c rdfs:label ?label }} }} LIMIT {limit}"
+        clss = query_fuseki(q_cls) or []
+        for b in clss:
+            uri = b.get('c')
+            label = b.get('label') or ''
+            name = uri.split('#')[-1] if uri and '#' in uri else (uri.split('/')[-1] if uri else '')
+            # avoid duplicate if same URI appears as individual earlier
+            if not any(x['uri'] == uri for x in out):
+                out.append({'uri': uri, 'local': name, 'label': label, 'type': 'class'})
+    except Exception as e:
+        print('list_impacts_and_classes error', e)
+    return out
+
+
+def choose_best_candidate(candidates, term: str, min_ratio: float = 0.55):
+    """Return best matching candidate dict or None. Uses unidecode substring then similarity ratio fallback."""
+    if not candidates or not term:
+        return None
+    term_norm = unidecode.unidecode(term).lower()
+    # 1) exact substring in label or local
+    for c in candidates:
+        lab = (c.get('label') or '')
+        if lab and term_norm in unidecode.unidecode(lab).lower():
+            return c
+    for c in candidates:
+        loc = c.get('local') or ''
+        if loc and term_norm in unidecode.unidecode(loc).lower():
+            return c
+
+    # 2) similarity fallback using difflib
+    try:
+        from difflib import SequenceMatcher
+        best = None
+        best_score = 0.0
+        for c in candidates:
+            cand = (c.get('label') or c.get('local') or '')
+            if not cand:
+                continue
+            score = SequenceMatcher(None, term_norm, unidecode.unidecode(cand).lower()).ratio()
+            if score > best_score:
+                best_score = score
+                best = c
+        if best and best_score >= min_ratio:
+            return best
+    except Exception:
+        pass
+
+    return None
+
+
+def find_environments_for_uri(uri: str):
+    """Given an impact URI (individual or class), find environments linked via aPourImpact."""
+    if not uri:
+        return []
+    try:
+        # use direct triple matching with full URI
+        if uri.startswith('http'):
+            obj = f"<{uri}>"
+        else:
+            # assume local name
+            obj = f"untitled-ontology-5:{uri}"
+        q = f"{PREFIX}\nSELECT ?env ?imp ?niv WHERE {{ ?env a untitled-ontology-5:Environnement . ?env untitled-ontology-5:aPourImpact {obj} . OPTIONAL {{ {obj} untitled-ontology-5:niveauImpact ?niv }} OPTIONAL {{ {obj} rdfs:label ?ilab }} }} LIMIT 200"
+        res = query_fuseki(q) or []
+        return res
+    except Exception as e:
+        print('find_environments_for_uri error', e)
+        return []
+
+
+def question_to_sparql_environnement(question: str):
+    """Heuristic converter for questions about Environnement entities.
+    Supported intents:
+    - Ask for properties of a named environment: "Quels sont les impacts pour 'Eau'?" -> SELECT ?p ?o WHERE { untitled-ontology-5:Eau ?p ?o }
+    - List environments: "Liste des environnements" -> SELECT ?e WHERE { ?e a untitled-ontology-5:Environnement }
+    - List impacts for an environment: "Quels impacts pour 'Eau'?" -> SELECT ?imp ?niv WHERE { untitled-ontology-5:Eau untitled-ontology-5:aPourImpact ?imp . OPTIONAL { ?imp untitled-ontology-5:niveauImpact ?niv } }
+    Returns dict with keys: 'intent' and 'query' and optional 'resource'
+    """
+    if not question or not question.strip():
+        return None
+
+    q_clean = unidecode.unidecode(question)
+
+    # find quoted name first
+    m = re.search(r"'([^']+)'|\"([^\"]+)\"", question)
+    env_name = None
+    if m:
+        env_name = m.group(1) or m.group(2)
+    else:
+        # try preposition patterns
+        m2 = re.search(r"(?:pour|pour le|pour la|de|du|des|d')\s+['\"]?([^'\"]+?)['\"]?(?:\?|\.|$)", question, flags=re.IGNORECASE)
+        if m2:
+            env_name = m2.group(1)
+        else:
+            # spaCy fallback: named entity or noun chunk
+            try:
+                doc = nlp(question)
+                for ent in doc.ents:
+                    env_name = ent.text
+                    break
+                if not env_name:
+                    for chunk in doc.noun_chunks:
+                        txt = chunk.text.strip()
+                        if txt.lower() not in ('impact', 'impacts', 'environnement'):
+                            env_name = txt
+                            break
+            except Exception:
+                env_name = None
+
+    # If env name extracted, try to resolve to resource
+    if env_name:
+        env_name = env_name.strip().strip('"').strip("'")
+        local = to_local_resource_name(env_name)
+        # try preserved capitalization
+        parts = re.split(r"[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+", env_name)
+        preserved = ''.join(p.capitalize() for p in parts if p)
+
+        chosen = None
+        try:
+            ask_pres = f"{PREFIX}\nASK WHERE {{ untitled-ontology-5:{preserved} ?p ?o . }}"
+            if ask_fuseki(ask_pres):
+                chosen = preserved
+            else:
+                ask_local = f"{PREFIX}\nASK WHERE {{ untitled-ontology-5:{local} ?p ?o . }}"
+                if ask_fuseki(ask_local):
+                    chosen = local
+        except Exception:
+            chosen = None
+
+        # if found chosen, return its properties
+        if chosen:
+            spars = f"{PREFIX}\nSELECT ?p ?o WHERE {{ untitled-ontology-5:{chosen} ?p ?o . }}"
+            return {'intent': 'get_properties', 'query': spars, 'resource': chosen}
+
+    # if not found, try to match against labels or impact labels instead of the URI
+    # Many datasets store human-readable names in rdfs:label — search those first.
+    safe = env_name.replace('"', '\\"')
+    sparql_q = f"{PREFIX}\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?e ?imp ?niv ?elab ?ilab WHERE {{ ?e a untitled-ontology-5:Environnement . OPTIONAL {{ ?e untitled-ontology-5:aPourImpact ?imp . OPTIONAL {{ ?imp untitled-ontology-5:niveauImpact ?niv }} }} OPTIONAL {{ ?e rdfs:label ?elab }} OPTIONAL {{ ?imp rdfs:label ?ilab }} FILTER( regex(str(?elab), \"{safe}\", 'i') || regex(str(?ilab), \"{safe}\", 'i') || regex(str(?e), \"{safe}\", 'i') || regex(str(?imp), \"{safe}\", 'i') ) }} LIMIT 50"
+    return {'intent': 'filter_by_env', 'query': sparql_q, 'resource': env_name}
+
+    # default: list all environments
+    sparql_q = f"{PREFIX}\nSELECT ?e WHERE {{ ?e a untitled-ontology-5:Environnement . }}"
     return {'intent': 'list_all', 'query': sparql_q}
 
 
@@ -1327,6 +1655,73 @@ def ask_impact():
     if res is None:
         return jsonify({'error': f'Cannot reach Fuseki at {FUSEKI_ENDPOINT}'}), 503
 
+    # If initial query returned no results, try a Python-side fallback using rdfs:label and accent-insensitive matching
+    if (not res or len(res) == 0) and sparql_entry.get('resource'):
+        try:
+            target = sparql_entry.get('resource')
+            target_norm = unidecode.unidecode(str(target)).lower()
+            # fetch all impacts with optional rdfs:label
+            list_q = f"{PREFIX}\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?i ?label WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?i rdfs:label ?label }} }} LIMIT 500"
+            items = query_fuseki(list_q) or []
+            matched = None
+            for b in items:
+                uri = b.get('i')
+                label = b.get('label') or ''
+                name = uri.split('#')[-1] if uri and '#' in uri else (uri.split('/')[-1] if uri else '')
+                cand = label if label else name
+                if cand:
+                    if unidecode.unidecode(cand).lower().find(target_norm) != -1:
+                        matched = name
+                        break
+            if matched:
+                # query properties of the matched resource
+                q2 = f"{PREFIX}\nSELECT ?p ?o WHERE {{ untitled-ontology-5:{matched} ?p ?o . }}"
+                res2 = query_fuseki(q2)
+                if res2 is not None and len(res2) > 0:
+                    res = res2
+                    q = q2
+        except Exception:
+            pass
+
+    # Additional fuzzy/candidate fallback: sometimes the user's phrase matches a class or a slightly different label.
+    # Use the combined list (individuals + subclasses) and pick the best candidate then query it.
+    if (not res or len(res) == 0) and sparql_entry.get('resource'):
+        try:
+            candidates = list_impacts_and_classes(limit=800)
+            best = choose_best_candidate(candidates, sparql_entry.get('resource'))
+            if best:
+                if best.get('type') == 'individual':
+                    matched = best.get('local')
+                    q2 = f"{PREFIX}\nSELECT ?p ?o WHERE {{ untitled-ontology-5:{matched} ?p ?o . }}"
+                    res2 = query_fuseki(q2)
+                    if res2:
+                        res = res2
+                        q = q2
+                else:
+                    # matched is a class name
+                    cls = best.get('local')
+                    q2 = f"{PREFIX}\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?i ?niv ?label WHERE {{ ?i a untitled-ontology-5:{cls} . OPTIONAL {{ ?i untitled-ontology-5:niveauImpact ?niv }} OPTIONAL {{ ?i rdfs:label ?label }} }} LIMIT 200"
+                    res2 = query_fuseki(q2)
+                    if res2:
+                        res = res2
+                        q = q2
+        except Exception:
+            pass
+
+    # If still empty, try class-level fallback: maybe impacts are represented as classes (subClassOf ImpactEnvironnemental)
+    if (not res or len(res) == 0) and sparql_entry.get('resource'):
+        try:
+            classes = find_impact_classes_matching(sparql_entry.get('resource'))
+            if classes:
+                # return the matched classes as a friendly result
+                res = []
+                for c in classes:
+                    res.append({'class': c.get('class'), 'label': c.get('label', '')})
+                # set q to a descriptive placeholder
+                q = f"# Matched impact classes for '{sparql_entry.get('resource')}'"
+        except Exception:
+            pass
+
     # Convert any URI values in the result to readable local names (avoid returning full links)
     def uri_to_readable(val: str) -> str:
         if not isinstance(val, str):
@@ -1348,6 +1743,12 @@ def ask_impact():
     except Exception:
         readable = res if res else []
 
+    # If response contains class matches (from fallback), format them specially
+    if readable and isinstance(readable[0], dict) and 'class' in readable[0] and 'label' in readable[0]:
+        # return classes as friendly list
+        classes_out = [{'class': r.get('class'), 'label': r.get('label')} for r in readable]
+        return jsonify({'question': question, 'intent': sparql_entry.get('intent'), 'SPARQL': q, 'response': classes_out})
+
     return jsonify({
         'question': question,
         'intent': sparql_entry.get('intent'),
@@ -1355,6 +1756,146 @@ def ask_impact():
         'response': readable
     })
     
+
+@app.route('/ask/environnement', methods=['POST'])
+def ask_environnement():
+    """Endpoint: POST /ask/environnement
+    Body: { "question": "..." }
+    Returns: { question, SPARQL, intent, response }
+    Similar behavior to /ask/impact but targeted to Environnement entities and their aPourImpact relations.
+    """
+    data = request.get_json() or {}
+    question = data.get('question')
+    if not question or not str(question).strip():
+        return jsonify({'error': "Le champ 'question' est requis."}), 400
+
+    sparql_entry = question_to_sparql_environnement(question)
+    if not sparql_entry:
+        return jsonify({'error': "Impossible de traiter la question."}), 400
+
+    q = sparql_entry['query']
+    res = query_fuseki(q)
+    if res is None:
+        return jsonify({'error': f'Cannot reach Fuseki at {FUSEKI_ENDPOINT}'}), 503
+
+    def uri_to_readable(val: str) -> str:
+        if not isinstance(val, str):
+            return val
+        if val.startswith('http'):
+            name = val.split('#')[-1] if '#' in val else val.split('/')[-1]
+            name = name.replace('_', ' ')
+            name = re.sub(r'(?<=[a-zÀ-ÿ])(?=[A-Z])', ' ', name)
+            return name
+        return val
+
+    readable = []
+    try:
+        for row in (res or []):
+            new_row = {}
+            for k, v in row.items():
+                new_row[k] = uri_to_readable(v)
+            readable.append(new_row)
+    except Exception:
+        readable = res if res else []
+
+    # Generate a short human-friendly answer when possible
+    answer = None
+    try:
+        if sparql_entry.get('intent') == 'filter_by_env' and readable:
+            # try to summarize impacts and niveaux
+            lines = []
+            for r in readable:
+                env = r.get('e') or sparql_entry.get('resource')
+                imp = r.get('imp')
+                niv = r.get('niv')
+                if imp and niv:
+                    lines.append(f"L'environnement {env} a l'impact {imp} avec niveau: {niv}.")
+                elif imp:
+                    lines.append(f"L'environnement {env} a l'impact {imp}.")
+            if lines:
+                answer = ' '.join(lines)
+        elif sparql_entry.get('intent') == 'get_properties' and readable:
+            # list properties
+            subj = sparql_entry.get('resource')
+            props = []
+            for r in readable:
+                p = r.get('p')
+                o = r.get('o')
+                props.append(f"{p}: {o}")
+            if props:
+                answer = f"Propriétés de {subj}: " + '; '.join(props)
+        elif sparql_entry.get('intent') == 'list_all':
+            names = [uri_to_readable(r.get('e')) for r in (res or []) if r.get('e')]
+            if names:
+                answer = 'Environnements: ' + ', '.join(names)
+    except Exception:
+        answer = None
+
+    out = {
+        'question': question,
+        'intent': sparql_entry.get('intent'),
+        'SPARQL': q,
+        'response': readable
+    }
+    if answer:
+        out['answer'] = answer
+
+    # If empty response and resource/impact provided, try a fuzzy candidate -> find environments for that candidate
+    if (not readable or len(readable) == 0) and sparql_entry.get('resource'):
+        try:
+            # try to find a best impact candidate (individual or class)
+            candidates = list_impacts_and_classes(limit=800)
+            best = choose_best_candidate(candidates, sparql_entry.get('resource'))
+            if best:
+                # If we matched an individual or class, ask Fuseki for environments linked via aPourImpact
+                uri = best.get('uri')
+                local = best.get('local')
+                envs = find_environments_for_uri(uri or local)
+                if envs:
+                    readable = []
+                    for row in envs:
+                        new_row = {}
+                        for k, v in row.items():
+                            new_row[k] = uri_to_readable(v)
+                        readable.append(new_row)
+                    out['SPARQL'] = f"# fuzzy-matched environments for '{best.get('local') or sparql_entry.get('resource')}'"
+                    out['response'] = readable
+                    return jsonify(out)
+        except Exception:
+            pass
+
+    # fallback: try class-level fallback for impacts (if still nothing)
+    if (not readable or len(readable) == 0) and sparql_entry.get('resource'):
+        try:
+            classes = find_impact_classes_matching(sparql_entry.get('resource'))
+            if classes:
+                return jsonify({'question': question, 'intent': 'class_fallback', 'SPARQL': '# class-level fallback', 'response': classes})
+        except Exception:
+            pass
+
+    # If there are no Environnement individuals in the dataset at all, inform the user and
+    # return a helpful list of known impacts instead (so the user sees data and can seed environments).
+    try:
+        check_env_q = f"{PREFIX}\nASK WHERE {{ ?e a untitled-ontology-5:Environnement . }}"
+        has_env = ask_fuseki(check_env_q)
+        if not has_env:
+            # fetch impacts as a helpful fallback
+            imp_q = f"{PREFIX}\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?i ?niv ?label WHERE {{ ?i a untitled-ontology-5:ImpactEnvironnemental . OPTIONAL {{ ?i untitled-ontology-5:niveauImpact ?niv }} OPTIONAL {{ ?i rdfs:label ?label }} }} LIMIT 200"
+            imps = query_fuseki(imp_q) or []
+            imp_readable = []
+            for b in imps:
+                name = b.get('i')
+                lab = b.get('label') or ''
+                niv = b.get('niv') or ''
+                # shorten URI
+                short = name.split('#')[-1] if name and '#' in name else (name.split('/')[-1] if name else name)
+                imp_readable.append({'impact': short, 'label': lab, 'niveau': niv})
+            return jsonify({'question': question, 'intent': 'no_environment_data', 'message': "Aucun individu de type Environnement trouvé dans la dataset. Voici la liste des impacts connus.\nChargez des individus Environnement et liez-les via la propriété 'aPourImpact' pour que la recherche d'environnement fonctionne.", 'impacts': imp_readable})
+    except Exception:
+        pass
+
+    return jsonify(out)
+
 @app.route('/ai/test-new-endpoint', methods=['GET'])
 def test_new_endpoint():
     """Test new HF endpoint"""

@@ -35,6 +35,12 @@ export class AdminComponent implements OnInit {
   semanticSparql: string | null = null;
   semanticResponse: any = null;
   semanticLoading: boolean = false;
+  
+  // Semantic search (Environnements)
+  envSemanticQuestion: string = '';
+  envSemanticSparql: string | null = null;
+  envSemanticResponse: any = null;
+  envSemanticLoading: boolean = false;
 
   // Pending deletion
   pendingDelete: { type: 'maladie' | 'traitement' | 'impact'; name: string } | null = null;
@@ -232,7 +238,7 @@ export class AdminComponent implements OnInit {
     this.http.post<any>(`${this.backend}/ask/impact`, { question: q }).subscribe({
       next: (d) => {
         // backend returns { sparql: '...', response: <fuseki json> }
-        this.semanticSparql = d?.sparql || null;
+        this.semanticSparql = d?.sparql || d?.SPARQL || null;
         this.semanticResponse = d?.response || d?.results || d || null;
         this.semanticLoading = false;
       },
@@ -248,6 +254,41 @@ export class AdminComponent implements OnInit {
     this.semanticSparql = null;
     this.semanticResponse = null;
     this.semanticLoading = false;
+  }
+
+  // Semantic: Environnement
+  askEnvironnement() {
+    const q = (this.envSemanticQuestion || '').trim();
+    if (!q) {
+      this.notify.show('error', 'Entrez une question pour la recherche sémantique (Environnement).');
+      return;
+    }
+    this.envSemanticLoading = true;
+    this.envSemanticSparql = null;
+    this.envSemanticResponse = null;
+
+    this.http.post<any>(`${this.backend}/ask/environnement`, { question: q }).subscribe({
+      next: (d) => {
+        this.envSemanticSparql = d?.SPARQL || d?.sparql || null;
+        this.envSemanticResponse = d?.response || d?.results || d || null;
+        // if backend returned a short human answer, surface it in response for display
+        if (d?.answer) {
+          this.envSemanticResponse = { answer: d.answer, raw: this.envSemanticResponse };
+        }
+        this.envSemanticLoading = false;
+      },
+      error: (e) => {
+        this.envSemanticLoading = false;
+        this.notify.show('error', 'Erreur recherche sémantique (Environnement): ' + (e.error?.error || e.message));
+      }
+    });
+  }
+
+  clearEnvSemantic() {
+    this.envSemanticQuestion = '';
+    this.envSemanticSparql = null;
+    this.envSemanticResponse = null;
+    this.envSemanticLoading = false;
   }
 
   startEditImpact(impact: any) {
