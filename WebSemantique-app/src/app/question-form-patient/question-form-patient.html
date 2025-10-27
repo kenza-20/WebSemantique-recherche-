@@ -1,0 +1,107 @@
+<div class="container">
+  <div class="header-section">
+    <div class="header-content">
+      <div class="icon-container">
+        <svg class="search-icon" viewBox="0 0 24 24" width="28" height="28">
+          <path fill="currentColor" d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+        </svg>
+      </div>
+      <h1 class="title">Recherche de patients intelligente</h1>
+      <p class="subtitle">Interrogez vos données patients en langage naturel et obtenez des réponses précises</p>
+    </div>
+  </div>
+
+  <form (submit)="onSubmit($event)" class="form">
+    <div class="input-container">
+      <div class="input-wrapper">
+        <input
+          type="text"
+          [value]="question"
+          (input)="question = $any($event.target).value"
+          placeholder="Exemple: Quel est le groupe sanguin de Said et l'âge de Lina ?"
+          [disabled]="loading"
+          class="search-input"
+          aria-label="Question sur les patients"
+        />
+        <div class="input-decoration"></div>
+      </div>
+      <button 
+        type="submit" 
+        [disabled]="!question.trim() || loading" 
+        class="submit-btn"
+        [class.loading]="loading"
+        aria-label="Envoyer la requête"
+      >
+        <span class="btn-content">
+          <span class="btn-text" *ngIf="!loading">Rechercher</span>
+          <span class="btn-text" *ngIf="loading">
+            <span class="spinner"></span>
+            Analyse en cours...
+          </span>
+        </span>
+        <svg class="btn-icon" *ngIf="!loading" viewBox="0 0 24 24" width="20" height="20">
+          <path fill="currentColor" d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"/>
+        </svg>
+      </button>
+    </div>
+    
+  </form>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-error" role="alert">
+    <div class="alert-icon-wrapper">
+      <svg class="alert-icon" viewBox="0 0 24 24" width="20" height="20">
+        <path fill="currentColor" d="M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z"/>
+      </svg>
+    </div>
+    <div class="alert-content">
+      <h4 class="alert-title">Erreur de recherche</h4>
+      <p>{{ error }}</p>
+    </div>
+    <button class="alert-close" (click)="error = ''" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" width="16" height="16">
+        <path fill="currentColor" d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Résultats par patient -->
+  <div *ngIf="response" class="results-section">
+    <div class="results-header">
+      <h2 class="results-title">Résultats de la recherche</h2>
+      <div class="results-count">{{ getPatientKeys().length }} patient(s) trouvé(s)</div>
+    </div>
+    
+    <div class="patients-grid">
+      <div *ngFor="let patient of getPatientKeys()" class="patient-card">
+        <div class="patient-header">
+          <div class="patient-identity">
+            <h3 class="patient-name">{{ patient }}</h3>
+            <span class="patient-id">ID: {{ patient | slice:0:8 }}</span>
+          </div>
+          <span class="patient-badge">
+            <svg class="badge-icon" viewBox="0 0 24 24" width="16" height="16">
+              <path fill="currentColor" d="M12,2C14.5,2 16.75,2.9 18.5,4.4C16.36,6.23 15,8.96 15,12C15,15.04 16.36,17.77 18.5,19.6C16.75,21.1 14.5,22 12,22C9.5,22 7.25,21.1 5.5,19.6C7.64,17.77 9,15.04 9,12C9,8.96 7.64,6.23 5.5,4.4C7.25,2.9 9.5,2 12,2M12,4C8.13,4 5,7.13 5,11C5,14.87 8.13,18 12,18C15.87,18 19,14.87 19,11C19,7.13 15.87,4 12,4Z"/>
+            </svg>
+            Patient
+          </span>
+        </div>
+        
+        <div class="patient-info">
+          <div class="info-grid">
+            <div *ngFor="let prop of getProps(patient)" class="info-item">
+              <div class="info-label-wrapper">
+                <span class="info-label">{{ prop.key }}</span>
+              </div>
+              <span class="info-value">{{ prop.value }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="patient-footer">
+          <div class="last-update">Mis à jour aujourd'hui</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

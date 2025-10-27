@@ -1,0 +1,499 @@
+@prefix : <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#> .
+@base <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5/> .
+
+<http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5> rdf:type owl:Ontology .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aImpact
+untitled-ontology-5:aImpact rdf:type owl:ObjectProperty ;
+                            rdfs:domain untitled-ontology-5:Traitement ;
+                            rdfs:range untitled-ontology-5:ImpactEnvironnemental .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aSymptôme
+untitled-ontology-5:aSymptôme rdf:type owl:ObjectProperty ;
+                              rdfs:domain untitled-ontology-5:Maladie ;
+                              rdfs:range untitled-ontology-5:Symptôme .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#prescrit
+untitled-ontology-5:prescrit rdf:type owl:ObjectProperty ;
+                             rdfs:domain untitled-ontology-5:Médecin ;
+                             rdfs:range untitled-ontology-5:Traitement .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#présente
+untitled-ontology-5:présente rdf:type owl:ObjectProperty ;
+                             rdfs:domain untitled-ontology-5:Patient ;
+                             rdfs:range untitled-ontology-5:Symptôme .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#souffreDe
+untitled-ontology-5:souffreDe rdf:type owl:ObjectProperty ;
+                              rdfs:domain untitled-ontology-5:Patient ;
+                              rdfs:range untitled-ontology-5:Maladie .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#spécialiséDans
+untitled-ontology-5:spécialiséDans rdf:type owl:ObjectProperty ;
+                                   rdfs:domain untitled-ontology-5:Médecin ;
+                                   rdfs:range untitled-ontology-5:Maladie .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#traite
+untitled-ontology-5:traite rdf:type owl:ObjectProperty ;
+                           rdfs:domain untitled-ontology-5:Traitement ;
+                           rdfs:range untitled-ontology-5:Maladie .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aAdresse
+untitled-ontology-5:aAdresse rdf:type owl:DatatypeProperty ;
+                             rdfs:domain untitled-ontology-5:Patient ;
+                             rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aEmail
+untitled-ontology-5:aEmail rdf:type owl:DatatypeProperty ;
+                           rdfs:domain untitled-ontology-5:Patient ;
+                           rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aGroupeSanguin
+untitled-ontology-5:aGroupeSanguin rdf:type owl:DatatypeProperty ;
+                                   rdfs:domain untitled-ontology-5:Patient ;
+                                   rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aNom
+untitled-ontology-5:aNom rdf:type owl:DatatypeProperty ;
+                         rdfs:domain untitled-ontology-5:Patient ;
+                         rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aNomM
+untitled-ontology-5:aNomM rdf:type owl:DatatypeProperty ;
+                          rdfs:domain untitled-ontology-5:Médecin ;
+                          rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aNomS
+untitled-ontology-5:aNomS rdf:type owl:DatatypeProperty ;
+                          rdfs:domain untitled-ontology-5:Symptôme ;
+                          rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aNomT
+untitled-ontology-5:aNomT rdf:type owl:DatatypeProperty ;
+                          rdfs:domain untitled-ontology-5:Traitement ;
+                          rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aPoids
+untitled-ontology-5:aPoids rdf:type owl:DatatypeProperty ;
+                           rdfs:domain untitled-ontology-5:Patient ;
+                           rdfs:range xsd:float .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aSexe
+untitled-ontology-5:aSexe rdf:type owl:DatatypeProperty ;
+                          rdfs:domain untitled-ontology-5:Patient ;
+                          rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aTaille
+untitled-ontology-5:aTaille rdf:type owl:DatatypeProperty ;
+                            rdfs:domain untitled-ontology-5:Patient ;
+                            rdfs:range xsd:float .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aTéléphone
+untitled-ontology-5:aTéléphone rdf:type owl:DatatypeProperty ;
+                               rdfs:domain untitled-ontology-5:Patient ;
+                               rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#dosage
+untitled-ontology-5:dosage rdf:type owl:DatatypeProperty ;
+                           rdfs:domain untitled-ontology-5:Traitement ;
+                           rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#duréeTraitement
+untitled-ontology-5:duréeTraitement rdf:type owl:DatatypeProperty ;
+                                    rdfs:domain untitled-ontology-5:Traitement ;
+                                    rdfs:range xsd:integer .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#gravitéMaladie
+untitled-ontology-5:gravitéMaladie rdf:type owl:DatatypeProperty ;
+                                   rdfs:domain untitled-ontology-5:Maladie ;
+                                   rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#niveauImpact
+untitled-ontology-5:niveauImpact rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:ImpactEnvironnemental ;
+                                 rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#âgePatient
+untitled-ontology-5:âgePatient rdf:type owl:DatatypeProperty ;
+                               rdfs:domain untitled-ontology-5:Patient ;
+                               rdfs:range xsd:integer .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Adulte
+untitled-ontology-5:Adulte rdf:type owl:Class ;
+                           owl:equivalentClass [ rdf:type owl:Restriction ;
+                                                 owl:onProperty untitled-ontology-5:âgePatient ;
+                                                 owl:minQualifiedCardinality "18"^^xsd:nonNegativeInteger ;
+                                                 owl:onDataRange xsd:integer
+                                               ] ;
+                           rdfs:subClassOf untitled-ontology-5:Patient .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Auto-immune
+untitled-ontology-5:Auto-immune rdf:type owl:Class ;
+                                rdfs:subClassOf untitled-ontology-5:Chronique .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Bactérienne
+untitled-ontology-5:Bactérienne rdf:type owl:Class ;
+                                rdfs:subClassOf untitled-ontology-5:Infectieuse .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Biologique
+untitled-ontology-5:Biologique rdf:type owl:Class ;
+                               rdfs:subClassOf untitled-ontology-5:Médicament .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Cardiologue
+untitled-ontology-5:Cardiologue rdf:type owl:Class ;
+                                rdfs:subClassOf untitled-ontology-5:Spécialiste .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Cardiovasculaire
+untitled-ontology-5:Cardiovasculaire rdf:type owl:Class ;
+                                     rdfs:subClassOf untitled-ontology-5:Chronique .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#ChangementModeDeVie
+untitled-ontology-5:ChangementModeDeVie rdf:type owl:Class ;
+                                        rdfs:subClassOf untitled-ontology-5:ThérapieNaturelle .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Chimique
+untitled-ontology-5:Chimique rdf:type owl:Class ;
+                             rdfs:subClassOf untitled-ontology-5:Médicament .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Chronique
+untitled-ontology-5:Chronique rdf:type owl:Class ;
+                              rdfs:subClassOf untitled-ontology-5:Maladie .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#ConsommationRessources
+untitled-ontology-5:ConsommationRessources rdf:type owl:Class ;
+                                           rdfs:subClassOf untitled-ontology-5:ImpactEnvironnemental .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Dermatologue
+untitled-ontology-5:Dermatologue rdf:type owl:Class ;
+                                 rdfs:subClassOf untitled-ontology-5:Spécialiste .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#DéchetsChimiques
+untitled-ontology-5:DéchetsChimiques rdf:type owl:Class ;
+                                     rdfs:subClassOf untitled-ontology-5:ImpactEnvironnemental .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Eau
+untitled-ontology-5:Eau rdf:type owl:Class ;
+                        rdfs:subClassOf untitled-ontology-5:ConsommationRessources .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Endocrinologue
+untitled-ontology-5:Endocrinologue rdf:type owl:Class ;
+                                   rdfs:subClassOf untitled-ontology-5:Spécialiste .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Enfant
+untitled-ontology-5:Enfant rdf:type owl:Class ;
+                           owl:equivalentClass [ rdf:type owl:Restriction ;
+                                                 owl:onProperty untitled-ontology-5:âgePatient ;
+                                                 owl:maxQualifiedCardinality "17"^^xsd:nonNegativeInteger ;
+                                                 owl:onDataRange xsd:integer
+                                               ] ;
+                           rdfs:subClassOf untitled-ontology-5:Patient .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Généraliste
+untitled-ontology-5:Généraliste rdf:type owl:Class ;
+                                rdfs:subClassOf untitled-ontology-5:Médecin .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Homéopathie
+untitled-ontology-5:Homéopathie rdf:type owl:Class ;
+                                rdfs:subClassOf untitled-ontology-5:ThérapieNaturelle .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#ImpactEnvironnemental
+untitled-ontology-5:ImpactEnvironnemental rdf:type owl:Class ;
+                                          rdfs:subClassOf untitled-ontology-5:Sante .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Infectieuse
+untitled-ontology-5:Infectieuse rdf:type owl:Class ;
+                                rdfs:subClassOf untitled-ontology-5:Maladie .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Infectiologue
+untitled-ontology-5:Infectiologue rdf:type owl:Class ;
+                                  rdfs:subClassOf untitled-ontology-5:Spécialiste .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Maladie
+untitled-ontology-5:Maladie rdf:type owl:Class ;
+                            owl:equivalentClass [ rdf:type owl:Restriction ;
+                                                  owl:onProperty untitled-ontology-5:aSymptôme ;
+                                                  owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                                  owl:onClass untitled-ontology-5:Symptôme
+                                                ] ;
+                            rdfs:subClassOf untitled-ontology-5:Sante ;
+                            owl:disjointWith untitled-ontology-5:Traitement .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#MatièresPremièresRares
+untitled-ontology-5:MatièresPremièresRares rdf:type owl:Class ;
+                                           rdfs:subClassOf untitled-ontology-5:ConsommationRessources .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Médecin
+untitled-ontology-5:Médecin rdf:type owl:Class ;
+                            rdfs:subClassOf untitled-ontology-5:Sante ;
+                            owl:disjointWith untitled-ontology-5:Patient .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Médicament
+untitled-ontology-5:Médicament rdf:type owl:Class ;
+                               rdfs:subClassOf untitled-ontology-5:Traitement .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Métabolique
+untitled-ontology-5:Métabolique rdf:type owl:Class ;
+                                rdfs:subClassOf untitled-ontology-5:Chronique .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Patient
+untitled-ontology-5:Patient rdf:type owl:Class ;
+                            rdfs:subClassOf untitled-ontology-5:Sante .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#PersonneÂgée
+untitled-ontology-5:PersonneÂgée rdf:type owl:Class ;
+                                 rdfs:subClassOf untitled-ontology-5:Patient .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Phytothérapie
+untitled-ontology-5:Phytothérapie rdf:type owl:Class ;
+                                  rdfs:subClassOf untitled-ontology-5:ThérapieNaturelle .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Sante
+untitled-ontology-5:Sante rdf:type owl:Class .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Spécialiste
+untitled-ontology-5:Spécialiste rdf:type owl:Class ;
+                                owl:equivalentClass [ rdf:type owl:Restriction ;
+                                                      owl:onProperty untitled-ontology-5:spécialiséDans ;
+                                                      owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                                      owl:onClass untitled-ontology-5:Maladie
+                                                    ] ;
+                                rdfs:subClassOf untitled-ontology-5:Médecin .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Symptôme
+untitled-ontology-5:Symptôme rdf:type owl:Class ;
+                             rdfs:subClassOf untitled-ontology-5:Sante ;
+                             owl:disjointWith untitled-ontology-5:Traitement .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#ThérapieNaturelle
+untitled-ontology-5:ThérapieNaturelle rdf:type owl:Class ;
+                                      rdfs:subClassOf untitled-ontology-5:Traitement .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Traitement
+untitled-ontology-5:Traitement rdf:type owl:Class ;
+                               owl:equivalentClass [ rdf:type owl:Restriction ;
+                                                     owl:onProperty untitled-ontology-5:traite ;
+                                                     owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                                     owl:onClass untitled-ontology-5:Maladie
+                                                   ] ,
+                                                   [ rdf:type owl:Restriction ;
+                                                     owl:onProperty untitled-ontology-5:aImpact ;
+                                                     owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                                     owl:onClass untitled-ontology-5:ImpactEnvironnemental
+                                                   ] ;
+                               rdfs:subClassOf untitled-ontology-5:Sante .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Virale
+untitled-ontology-5:Virale rdf:type owl:Class ;
+                           rdfs:subClassOf untitled-ontology-5:Infectieuse .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#ÉmissionsCO2
+untitled-ontology-5:ÉmissionsCO2 rdf:type owl:Class ;
+                                 rdfs:subClassOf untitled-ontology-5:ImpactEnvironnemental .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Énergie
+untitled-ontology-5:Énergie rdf:type owl:Class ;
+                            rdfs:subClassOf untitled-ontology-5:ConsommationRessources .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Ali
+untitled-ontology-5:Ali rdf:type owl:NamedIndividual ,
+                                 untitled-ontology-5:Adulte ,
+                                 untitled-ontology-5:Patient ;
+                        untitled-ontology-5:souffreDe untitled-ontology-5:Grippe ;
+                        untitled-ontology-5:aEmail "ali@gmail.com" ;
+                        untitled-ontology-5:aGroupeSanguin "o-" ;
+                        untitled-ontology-5:aNom "Ali" ;
+                        untitled-ontology-5:aPoids 55 ;
+                        untitled-ontology-5:aSexe "Homme" ;
+                        untitled-ontology-5:aTaille 1.66 ;
+                        untitled-ontology-5:aTéléphone 00000000 ;
+                        untitled-ontology-5:âgePatient 20 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Diabète
+untitled-ontology-5:Diabète rdf:type owl:NamedIndividual ,
+                                     untitled-ontology-5:Métabolique ;
+                            untitled-ontology-5:gravitéMaladie "moyenne" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Dr_Benali
+untitled-ontology-5:Dr_Benali rdf:type owl:NamedIndividual ,
+                                       untitled-ontology-5:Endocrinologue ;
+                              untitled-ontology-5:spécialiséDans untitled-ontology-5:Diabète ;
+                              untitled-ontology-5:aNomM "Dr_Benali" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Dr_Karim
+untitled-ontology-5:Dr_Karim rdf:type owl:NamedIndividual ,
+                                      untitled-ontology-5:Généraliste ;
+                             untitled-ontology-5:prescrit untitled-ontology-5:Paracétamol ;
+                             untitled-ontology-5:aNomM "Dr_Karim" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Faible
+untitled-ontology-5:Faible rdf:type owl:NamedIndividual ,
+                                    untitled-ontology-5:ÉmissionsCO2 ;
+                           untitled-ontology-5:niveauImpact "faible" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Fièvre
+untitled-ontology-5:Fièvre rdf:type owl:NamedIndividual ,
+                                    untitled-ontology-5:Symptôme ;
+                           untitled-ontology-5:aNomS "Fièvre" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Grippe
+untitled-ontology-5:Grippe rdf:type owl:NamedIndividual ,
+                                    untitled-ontology-5:Virale ;
+                           untitled-ontology-5:gravitéMaladie "faible" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#InfusionThym
+untitled-ontology-5:InfusionThym rdf:type owl:NamedIndividual ,
+                                          untitled-ontology-5:Phytothérapie ;
+                                 untitled-ontology-5:aNomT "InfusionThym" ;
+                                 untitled-ontology-5:dosage 1 ;
+                                 untitled-ontology-5:duréeTraitement 7 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Insuline
+untitled-ontology-5:Insuline rdf:type owl:NamedIndividual ,
+                                      untitled-ontology-5:Biologique ;
+                             untitled-ontology-5:aNomT "Insuline" ;
+                             untitled-ontology-5:dosage 2 ;
+                             untitled-ontology-5:duréeTraitement 15 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Lina
+untitled-ontology-5:Lina rdf:type owl:NamedIndividual ,
+                                  untitled-ontology-5:Enfant ;
+                         untitled-ontology-5:présente untitled-ontology-5:Toux ;
+                         untitled-ontology-5:aAdresse "tunis" ;
+                         untitled-ontology-5:aEmail "lina@gmail.com" ;
+                         untitled-ontology-5:aGroupeSanguin "o+" ;
+                         untitled-ontology-5:aNom "Lina" ;
+                         untitled-ontology-5:aPoids 40 ;
+                         untitled-ontology-5:aSexe "Femme" ;
+                         untitled-ontology-5:aTaille 1.50 ;
+                         untitled-ontology-5:aTéléphone "0000000" ;
+                         untitled-ontology-5:âgePatient "12" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Paracétamol
+untitled-ontology-5:Paracétamol rdf:type owl:NamedIndividual ,
+                                         untitled-ontology-5:Chimique ;
+                                untitled-ontology-5:traite untitled-ontology-5:Grippe ;
+                                untitled-ontology-5:aNomT "Paracétamol" ;
+                                untitled-ontology-5:dosage 3 ;
+                                untitled-ontology-5:duréeTraitement 15 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Said
+untitled-ontology-5:Said rdf:type owl:NamedIndividual ,
+                                  untitled-ontology-5:Adulte ,
+                                  untitled-ontology-5:Patient ;
+                         untitled-ontology-5:souffreDe untitled-ontology-5:Grippe ;
+                         untitled-ontology-5:aAdresse "tunis" ;
+                         untitled-ontology-5:aEmail "said@gmail.com" ;
+                         untitled-ontology-5:aGroupeSanguin "A-" ;
+                         untitled-ontology-5:aNom "said" ;
+                         untitled-ontology-5:aPoids 54 ;
+                         untitled-ontology-5:aSexe "Homme" ;
+                         untitled-ontology-5:aTaille 1.70 ;
+                         untitled-ontology-5:aTéléphone 00000000 ;
+                         untitled-ontology-5:âgePatient 18 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Toux
+untitled-ontology-5:Toux rdf:type owl:NamedIndividual ,
+                                  untitled-ontology-5:Symptôme ;
+                         untitled-ontology-5:aNomS "Toux" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Élevé
+untitled-ontology-5:Élevé rdf:type owl:NamedIndividual ,
+                                   untitled-ontology-5:DéchetsChimiques ;
+                          untitled-ontology-5:niveauImpact "Élevé" .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

@@ -1,0 +1,22 @@
+<!-- app.html -->
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <a routerLink="/" class="brand-link">
+        <span class="brand-text">Web Sémantique Medical</span>
+      </a>
+    </div>
+
+    <div class="nav-links">
+      <a routerLink="/questionPatient" class="nav-link" routerLinkActive="active">Recherche Patients</a>
+      <a routerLink="/patients" class="nav-link" routerLinkActive="active">Liste des Patients</a>
+        <a routerLink="/admin" class="nav-link" routerLinkActive="active">Administration</a>
+      <a routerLink="/statistiques" class="nav-link" routerLinkActive="active">Tableau de Bord</a>
+    </div>
+  </div>
+</nav>
+
+<!-- C’est ici que les pages s’afficheront -->
+<main class="page-content">
+  <router-outlet></router-outlet>
+</main>

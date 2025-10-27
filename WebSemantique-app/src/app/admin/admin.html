@@ -1,0 +1,109 @@
+<div class="admin-container">
+  <h2>Administration</h2>
+
+  <!-- Notifications / toasts -->
+  <div class="toast-wrapper">
+    <div *ngFor="let n of (notify.notifications$ | async)" class="toast" [ngClass]="n.type">
+      {{ n.message }}
+    </div>
+  </div>
+
+  <div class="health-row">
+    <strong>Fuseki:</strong>
+    <span *ngIf="health && health.status === 'ok'" class="health-ok">OK — {{ health.triples !== undefined ? health.triples + ' triplets' : '' }}</span>
+    <span *ngIf="health && health.status !== 'ok'" class="health-err">Unavailable</span>
+    <button (click)="checkHealth()" class="btn-small">Rafraîchir</button>
+  </div>
+
+  <div class="manage-grid">
+    <section class="manage-box">
+      <h3>Maladies</h3>
+      <form [formGroup]="maladieForm" class="create-row" (ngSubmit)="createMaladie()">
+        <input formControlName="name" placeholder="Nom (ex: Covid19) - pas d'espaces" />
+        <input formControlName="gravite" placeholder="Gravité (ex: faible|moyenne|élevée)" />
+        <button class="btn" type="submit" [disabled]="maladieForm.invalid">Créer</button>
+      </form>
+      <div class="field-error" *ngIf="maladieForm.get('name')?.invalid && (maladieForm.get('name')?.touched || maladieForm.get('name')?.dirty)">
+        Le nom est requis et ne doit pas contenir d'espaces.
+      </div>
+
+      <ul class="item-list">
+        <li *ngFor="let m of maladies">
+          <strong>{{ m.name }}</strong>
+          <span class="muted">{{ m['gravitéMaladie'] }}</span>
+          <button (click)="requestDelete('maladie', m.name)">Supprimer</button>
+          <button (click)="describeMaladie(m.name)">Décrire</button>
+          <div class="description" *ngIf="descriptions[m.name] !== undefined">
+            <em *ngIf="descriptions[m.name] === null">Génération en cours…</em>
+            <span *ngIf="descriptions[m.name] !== null">{{ descriptions[m.name] }}</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="manage-box">
+      <h3>Traitements</h3>
+      <form [formGroup]="traitementForm" class="create-row" (ngSubmit)="createTraitement()">
+        <input formControlName="name" placeholder="Nom (ex: Insuline) - pas d'espaces" />
+        <input formControlName="label" placeholder="Label (aNomT) - affichage" />
+        <button class="btn" type="submit" [disabled]="traitementForm.invalid">Créer</button>
+      </form>
+      <div class="field-error" *ngIf="traitementForm.get('name')?.invalid && (traitementForm.get('name')?.touched || traitementForm.get('name')?.dirty)">
+        Le nom est requis et ne doit pas contenir d'espaces.
+      </div>
+
+      <ul class="item-list">
+        <li *ngFor="let t of traitements">
+          <strong>{{ t.name }}</strong>
+          <span class="muted">{{ t.aNomT }}</span>
+          <button (click)="requestDelete('traitement', t.name)">Supprimer</button>
+        </li>
+      </ul>
+    </section>
+    
+    <section class="manage-box">
+      <h3>Impacts Environnementaux</h3>
+      <form [formGroup]="impactForm" class="create-row" (ngSubmit)="createImpact()">
+        <div class="name-suggest-row">
+          <input formControlName="name" placeholder="Nom (ex: DéchetsChimiques) - pas d'espaces" />
+          <button type="button" class="btn small" (click)="suggestImpactLevel()">Suggérer</button>
+        </div>
+        <input formControlName="niveauImpact" placeholder="Niveau (ex: faible|moyen|élevé)" />
+        <button class="btn" type="submit" [disabled]="impactForm.invalid">Créer</button>
+      </form>
+      <div class="ai-suggestion" *ngIf="impactSuggestion">
+        Suggestion IA: <strong>{{ impactSuggestion.niveau }}</strong>
+        <span class="muted">({{ impactSuggestion.confidence }})</span>
+        <button class="btn ghost small" (click)="acceptSuggestion()">Accepter</button>
+      </div>
+      <div class="field-error" *ngIf="impactForm.get('name')?.invalid && (impactForm.get('name')?.touched || impactForm.get('name')?.dirty)">
+        Le nom est requis et ne doit pas contenir d'espaces.
+      </div>
+
+      <ul class="item-list">
+        <li *ngFor="let i of impacts">
+          <div *ngIf="!editingImpact || editingImpact.name !== i.name">
+            <strong>{{ i.name }}</strong>
+            <span class="muted">{{ i.niveauImpact }}</span>
+            <button (click)="requestDelete('impact', i.name)">Supprimer</button>
+            <button (click)="startEditImpact(i)">Éditer</button>
+          </div>
+          <div *ngIf="editingImpact && editingImpact.name === i.name" class="edit-row">
+            <input [(ngModel)]="editingImpact.niveauImpact" placeholder="Niveau" />
+            <button (click)="saveImpactEdit()">Enregistrer</button>
+            <button (click)="cancelEditImpact()" class="ghost">Annuler</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Inline delete confirmation -->
+  <div *ngIf="pendingDelete" class="confirm-box">
+    <p>Confirmer la suppression de {{ pendingDelete.type }} '<strong>{{ pendingDelete.name }}</strong>' ?</p>
+    <button class="btn" (click)="confirmDelete()">Confirmer</button>
+    <button class="btn ghost" (click)="cancelDelete()">Annuler</button>
+  </div>
+
+  <!-- AI suggestions removed -->
+</div>
