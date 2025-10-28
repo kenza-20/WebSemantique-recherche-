@@ -90,6 +90,10 @@
     }
   },
   "cli": {
+<<<<<<< Updated upstream
     "analytics": false
+=======
+    "analytics": "31742008-5351-4e98-aea2-f4c3972ddfde"
+>>>>>>> Stashed changes
   }
 }

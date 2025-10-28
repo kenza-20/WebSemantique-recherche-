@@ -1,0 +1,115 @@
+<div class="container">
+  <div class="header">
+    <h1>🫀 Recherche d'Organes</h1>
+    <p class="subtitle">Explorez les organes du corps humain et leurs caractéristiques</p>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="search-bar">
+    <input 
+      type="text" 
+      [(ngModel)]="searchQuery"
+      placeholder="🔍 Rechercher un organe (nom, système, fonction)..."
+      class="search-input"
+    />
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="error-message">
+    ⚠️ {{ error }}
+  </div>
+
+  <!-- Chargement -->
+  <div *ngIf="loading" class="loading">
+    ⏳ Chargement des organes...
+  </div>
+
+  <!-- Liste des organes -->
+  <div *ngIf="!loading && !selectedOrgane" class="organes-grid">
+    <div 
+      *ngFor="let organe of filteredOrganes" 
+      class="organe-card"
+      (click)="selectOrgane(organe)"
+    >
+      <div class="card-header">
+        <h3>{{ organe.nom }}</h3>
+        <span class="badge" [class]="'badge-' + (organe.systeme || 'default')">
+          {{ organe.systeme || 'Non spécifié' }}
+        </span>
+      </div>
+      
+      <div class="card-body">
+        <p *ngIf="organe.fonction" class="function">
+          <strong>Fonction:</strong> {{ organe.fonction }}
+        </p>
+        <p *ngIf="organe.poids" class="weight">
+          <strong>Poids:</strong> {{ organe.poids }}g
+        </p>
+        <p *ngIf="organe.maladie" class="disease">
+          <strong>Affecté par:</strong> {{ organe.maladie }}
+        </p>
+      </div>
+      
+      <div class="card-footer">
+        <button class="btn-details">Voir détails →</button>
+      </div>
+    </div>
+
+    <div *ngIf="filteredOrganes.length === 0" class="no-results">
+      🔍 Aucun organe trouvé
+    </div>
+  </div>
+
+  <!-- Détails de l'organe sélectionné -->
+  <div *ngIf="selectedOrgane" class="organe-details">
+    <button class="btn-back" (click)="clearSelection()">
+      ← Retour à la liste
+    </button>
+
+    <div class="details-card">
+      <div class="details-header">
+        <h2>{{ selectedOrgane.nom }}</h2>
+        <span class="badge-large" [class]="'badge-' + (selectedOrgane.systeme || 'default')">
+          {{ selectedOrgane.systeme || 'Non spécifié' }}
+        </span>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item" *ngIf="selectedOrgane.fonction">
+          <span class="detail-label">🎯 Fonction</span>
+          <span class="detail-value">{{ selectedOrgane.fonction }}</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedOrgane.localisation">
+          <span class="detail-label">📍 Localisation</span>
+          <span class="detail-value">{{ selectedOrgane.localisation }}</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedOrgane.taille">
+          <span class="detail-label">📏 Taille</span>
+          <span class="detail-value">{{ selectedOrgane.taille }}</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedOrgane.poids">
+          <span class="detail-label">⚖️ Poids</span>
+          <span class="detail-value">{{ selectedOrgane.poids }} grammes</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedOrgane.vascularisation">
+          <span class="detail-label">🩸 Vascularisation</span>
+          <span class="detail-value">{{ selectedOrgane.vascularisation }}</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedOrgane.innervation">
+          <span class="detail-label">🧠 Innervation</span>
+          <span class="detail-value">{{ selectedOrgane.innervation }}</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedOrgane.maladie">
+          <span class="detail-label">🦠 Affecté par</span>
+          <span class="detail-value disease-badge">{{ selectedOrgane.maladie }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

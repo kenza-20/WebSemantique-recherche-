@@ -1,0 +1,126 @@
+<div class="container">
+  <div class="header">
+    <h1>📋 Consultations Médicales</h1>
+    <p class="subtitle">Historique et détails des consultations</p>
+  </div>
+
+  <div class="search-bar">
+    <input 
+      type="text" 
+      [(ngModel)]="searchQuery"
+      placeholder="🔍 Rechercher une consultation (médecin, patient, type)..."
+      class="search-input"
+    />
+  </div>
+
+  <div *ngIf="error" class="error-message">⚠️ {{ error }}</div>
+  <div *ngIf="loading" class="loading">⏳ Chargement des consultations...</div>
+
+  <div *ngIf="!loading && !selectedConsultation" class="consultations-grid">
+    <div 
+      *ngFor="let consultation of filteredConsultations" 
+      class="consultation-card"
+      (click)="selectConsultation(consultation)"
+    >
+      <div class="card-header">
+        <span class="badge-type" [class]="'type-' + getTypeClass(consultation.type)">
+          {{ consultation.type || 'Non spécifié' }}
+        </span>
+        <span *ngIf="consultation.urgence" class="badge-urgence">🚨 Urgence</span>
+      </div>
+      
+      <div class="card-body">
+        <div class="info-row">
+          <span class="icon">📅</span>
+          <span>{{ formatDate(consultation.date) }}</span>
+        </div>
+        <div class="info-row" *ngIf="consultation.medecin">
+          <span class="icon">👨‍⚕️</span>
+          <span>{{ consultation.medecin }}</span>
+        </div>
+        <div class="info-row" *ngIf="consultation.patient">
+          <span class="icon">👤</span>
+          <span>{{ consultation.patient }}</span>
+        </div>
+        <div class="info-row" *ngIf="consultation.maladie">
+          <span class="icon">🦠</span>
+          <span>{{ consultation.maladie }}</span>
+        </div>
+        <div class="info-row" *ngIf="consultation.prix">
+          <span class="icon">💰</span>
+          <span>{{ consultation.prix }}€</span>
+        </div>
+      </div>
+      
+      <div class="card-footer">
+        <button class="btn-details">Voir détails →</button>
+      </div>
+    </div>
+
+    <div *ngIf="filteredConsultations.length === 0" class="no-results">
+      🔍 Aucune consultation trouvée
+    </div>
+  </div>
+
+  <div *ngIf="selectedConsultation" class="consultation-details">
+    <button class="btn-back" (click)="clearSelection()">← Retour à la liste</button>
+
+    <div class="details-card">
+      <div class="details-header">
+        <h2>Consultation du {{ formatDate(selectedConsultation.date) }}</h2>
+        <span class="badge-type-large" [class]="'type-' + getTypeClass(selectedConsultation.type)">
+          {{ selectedConsultation.type || 'Non spécifié' }}
+        </span>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-section">
+          <h3>📋 Informations Générales</h3>
+          <div class="detail-item" *ngIf="selectedConsultation.date">
+            <span class="detail-label">Date</span>
+            <span class="detail-value">{{ formatDate(selectedConsultation.date) }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedConsultation.heureDebut">
+            <span class="detail-label">Heure</span>
+            <span class="detail-value">{{ selectedConsultation.heureDebut }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedConsultation.duree">
+            <span class="detail-label">Durée</span>
+            <span class="detail-value">{{ selectedConsultation.duree }} minutes</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedConsultation.prix">
+            <span class="detail-label">Prix</span>
+            <span class="detail-value price">{{ selectedConsultation.prix }}€</span>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>👥 Intervenants</h3>
+          <div class="detail-item" *ngIf="selectedConsultation.medecin">
+            <span class="detail-label">Médecin</span>
+            <span class="detail-value">{{ selectedConsultation.medecin }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedConsultation.patient">
+            <span class="detail-label">Patient</span>
+            <span class="detail-value">{{ selectedConsultation.patient }}</span>
+          </div>
+        </div>
+
+        <div class="detail-section full-width" *ngIf="selectedConsultation.motif">
+          <h3>📝 Motif</h3>
+          <p>{{ selectedConsultation.motif }}</p>
+        </div>
+
+        <div class="detail-section full-width" *ngIf="selectedConsultation.diagnostic">
+          <h3>🔬 Diagnostic</h3>
+          <p>{{ selectedConsultation.diagnostic }}</p>
+        </div>
+
+        <div class="detail-section full-width" *ngIf="selectedConsultation.notes">
+          <h3>📋 Notes Médicales</h3>
+          <p>{{ selectedConsultation.notes }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

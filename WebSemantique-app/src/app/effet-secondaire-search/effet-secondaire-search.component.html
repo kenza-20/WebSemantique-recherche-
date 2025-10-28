@@ -1,0 +1,144 @@
+<div class="container">
+  <div class="header">
+    <h1>⚠️ Effets Secondaires</h1>
+    <p class="subtitle">Consultez les effets indésirables des médicaments</p>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="search-bar">
+    <input 
+      type="text" 
+      [(ngModel)]="searchQuery"
+      placeholder="🔍 Rechercher un effet secondaire (nom, gravité, médicament)..."
+      class="search-input"
+    />
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="error-message">
+    ⚠️ {{ error }}
+  </div>
+
+  <!-- Chargement -->
+  <div *ngIf="loading" class="loading">
+    ⏳ Chargement des effets secondaires...
+  </div>
+
+  <!-- Liste des effets -->
+  <div *ngIf="!loading && !selectedEffet" class="effets-grid">
+    <div 
+      *ngFor="let effet of filteredEffets" 
+      class="effet-card"
+      (click)="selectEffet(effet)"
+    >
+      <div class="card-header">
+        <h3>{{ effet.nom }}</h3>
+        <span class="badge-gravite" [class]="'gravite-' + getGraviteClass(effet.gravite)">
+          {{ effet.gravite || 'Non spécifié' }}
+        </span>
+      </div>
+      
+      <div class="card-body">
+        <p *ngIf="effet.description" class="description">
+          {{ effet.description }}
+        </p>
+        
+        <div class="info-row">
+          <span *ngIf="effet.frequence" class="info-badge frequence">
+            📊 {{ effet.frequence }}
+          </span>
+          <span *ngIf="effet.reversible !== undefined" class="info-badge" [class.reversible]="effet.reversible">
+            {{ effet.reversible ? '✅ Réversible' : '⚠️ Non réversible' }}
+          </span>
+        </div>
+
+        <p *ngIf="effet.medicament" class="medicament">
+          <strong>💊 Causé par:</strong> {{ effet.medicament }}
+        </p>
+        
+        <p *ngIf="effet.patient" class="patient">
+          <strong>👤 Affecte:</strong> {{ effet.patient }}
+        </p>
+      </div>
+      
+      <div class="card-footer">
+        <button class="btn-details">Voir détails →</button>
+      </div>
+    </div>
+
+    <div *ngIf="filteredEffets.length === 0" class="no-results">
+      🔍 Aucun effet secondaire trouvé
+    </div>
+  </div>
+
+  <!-- Détails de l'effet sélectionné -->
+  <div *ngIf="selectedEffet" class="effet-details">
+    <button class="btn-back" (click)="clearSelection()">
+      ← Retour à la liste
+    </button>
+
+    <div class="details-card">
+      <div class="details-header">
+        <h2>{{ selectedEffet.nom }}</h2>
+        <span class="badge-gravite-large" [class]="'gravite-' + getGraviteClass(selectedEffet.gravite)">
+          {{ selectedEffet.gravite || 'Non spécifié' }}
+        </span>
+      </div>
+
+      <div *ngIf="selectedEffet.description" class="description-section">
+        <p>{{ selectedEffet.description }}</p>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item" *ngIf="selectedEffet.frequence">
+          <span class="detail-label">📊 Fréquence</span>
+          <span class="detail-value">{{ selectedEffet.frequence }}</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedEffet.delai !== undefined">
+          <span class="detail-label">⏱️ Délai d'apparition</span>
+          <span class="detail-value">{{ selectedEffet.delai }} heures/jours</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedEffet.duree !== undefined">
+          <span class="detail-label">⏳ Durée typique</span>
+          <span class="detail-value">{{ selectedEffet.duree }} jours</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedEffet.reversible !== undefined">
+          <span class="detail-label">🔄 Réversibilité</span>
+          <span class="detail-value" [class.text-success]="selectedEffet.reversible" [class.text-warning]="!selectedEffet.reversible">
+            {{ selectedEffet.reversible ? '✅ Réversible' : '⚠️ Non réversible' }}
+          </span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedEffet.arret !== undefined">
+          <span class="detail-label">🛑 Arrêt du traitement</span>
+          <span class="detail-value" [class.text-danger]="selectedEffet.arret">
+            {{ selectedEffet.arret ? '⚠️ Nécessaire' : '✅ Pas nécessaire' }}
+          </span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedEffet.medicament">
+          <span class="detail-label">💊 Causé par</span>
+          <span class="detail-value medicament-badge">{{ selectedEffet.medicament }}</span>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedEffet.patient">
+          <span class="detail-label">👤 Affecte le patient</span>
+          <span class="detail-value patient-badge">{{ selectedEffet.patient }}</span>
+        </div>
+
+        <div class="detail-item full-width" *ngIf="selectedEffet.symptomes">
+          <span class="detail-label">🩺 Symptômes associés</span>
+          <span class="detail-value">{{ selectedEffet.symptomes }}</span>
+        </div>
+
+        <div class="detail-item full-width" *ngIf="selectedEffet.maladie">
+          <span class="detail-label">🦠 Peut conduire à</span>
+          <span class="detail-value disease-badge">{{ selectedEffet.maladie }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

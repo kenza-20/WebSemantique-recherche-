@@ -55,6 +55,184 @@ untitled-ontology-5:traite rdf:type owl:ObjectProperty ;
                            rdfs:range untitled-ontology-5:Maladie .
 
 
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#affectéPar
+untitled-ontology-5:affectéPar rdf:type owl:ObjectProperty ;
+                               rdfs:domain untitled-ontology-5:Organe ;
+                               rdfs:range untitled-ontology-5:Maladie .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#appartientAuSysteme
+untitled-ontology-5:appartientAuSysteme rdf:type owl:ObjectProperty ;
+                                        rdfs:domain untitled-ontology-5:Organe ;
+                                        rdfs:range untitled-ontology-5:Système .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#examinéPar
+untitled-ontology-5:examinéPar rdf:type owl:ObjectProperty ;
+                               rdfs:domain untitled-ontology-5:Organe ;
+                               rdfs:range untitled-ontology-5:ExamenMedical .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#traitéPar
+untitled-ontology-5:traitéPar rdf:type owl:ObjectProperty ;
+                              rdfs:domain untitled-ontology-5:Organe ;
+                              rdfs:range untitled-ontology-5:Traitement .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#causéPar
+untitled-ontology-5:causéPar rdf:type owl:ObjectProperty ;
+                             rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                             rdfs:range [ owl:unionOf ( untitled-ontology-5:Médicament 
+                                                       untitled-ontology-5:Traitement ) ] .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#affectePatient
+untitled-ontology-5:affectePatient rdf:type owl:ObjectProperty ;
+                                   rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                   rdfs:range untitled-ontology-5:Patient .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#nécessiteIntervention
+untitled-ontology-5:nécessiteIntervention rdf:type owl:ObjectProperty ;
+                                          rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                          rdfs:range untitled-ontology-5:ProfessionnelSanté .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#peutConduireA
+untitled-ontology-5:peutConduireA rdf:type owl:ObjectProperty ;
+                                 rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                 rdfs:range untitled-ontology-5:Maladie .
+
+
+###  ============================================
+###  OBJECT PROPERTIES POUR MÉDECIN
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#diagnostique
+untitled-ontology-5:diagnostique rdf:type owl:ObjectProperty ;
+                                 rdfs:domain untitled-ontology-5:Médecin ;
+                                 rdfs:range untitled-ontology-5:Maladie .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#prescrit
+untitled-ontology-5:prescrit rdf:type owl:ObjectProperty ;
+                             rdfs:domain untitled-ontology-5:Médecin ;
+                             rdfs:range untitled-ontology-5:Traitement .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#soigne
+untitled-ontology-5:soigne rdf:type owl:ObjectProperty ;
+                           rdfs:domain untitled-ontology-5:Médecin ;
+                           rdfs:range untitled-ontology-5:Patient .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#ordonneExamen
+untitled-ontology-5:ordonneExamen rdf:type owl:ObjectProperty ;
+                                  rdfs:domain untitled-ontology-5:Médecin ;
+                                  rdfs:range untitled-ontology-5:ExamenMedical .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#effectueConsultation
+untitled-ontology-5:effectueConsultation rdf:type owl:ObjectProperty ;
+                                         rdfs:domain untitled-ontology-5:Médecin ;
+                                         rdfs:range untitled-ontology-5:Consultation .
+
+
+###  ============================================
+###  OBJECT PROPERTIES POUR CONSULTATION
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#effectuéePar
+untitled-ontology-5:effectuéePar rdf:type owl:ObjectProperty ;
+                                 rdfs:domain untitled-ontology-5:Consultation ;
+                                 rdfs:range untitled-ontology-5:Médecin .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#concernePatient
+untitled-ontology-5:concernePatient rdf:type owl:ObjectProperty ;
+                                    rdfs:domain untitled-ontology-5:Consultation ;
+                                    rdfs:range untitled-ontology-5:Patient .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#diagnostiqueMaladie
+untitled-ontology-5:diagnostiqueMaladie rdf:type owl:ObjectProperty ;
+                                        rdfs:domain untitled-ontology-5:Consultation ;
+                                        rdfs:range untitled-ontology-5:Maladie .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#identifieSymptome
+untitled-ontology-5:identifieSymptome rdf:type owl:ObjectProperty ;
+                                      rdfs:domain untitled-ontology-5:Consultation ;
+                                      rdfs:range untitled-ontology-5:Symptôme .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aboutitTraitement
+untitled-ontology-5:aboutitTraitement rdf:type owl:ObjectProperty ;
+                                      rdfs:domain untitled-ontology-5:Consultation ;
+                                      rdfs:range untitled-ontology-5:Traitement .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#préconiseExamen
+untitled-ontology-5:préconiseExamen rdf:type owl:ObjectProperty ;
+                                    rdfs:domain untitled-ontology-5:Consultation ;
+                                    rdfs:range untitled-ontology-5:ExamenMedical .
+
+
+###  ============================================
+###  OBJECT PROPERTIES POUR MÉDICAMENT
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#utiliséDans
+untitled-ontology-5:utiliséDans rdf:type owl:ObjectProperty ;
+                                rdfs:domain untitled-ontology-5:Médicament ;
+                                rdfs:range untitled-ontology-5:Traitement .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#provoqueEffetSecondaire
+untitled-ontology-5:provoqueEffetSecondaire rdf:type owl:ObjectProperty ;
+                                            rdfs:domain untitled-ontology-5:Médicament ;
+                                            rdfs:range untitled-ontology-5:EffetSecondaire .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#aImpactEnvironnemental
+untitled-ontology-5:aImpactEnvironnemental rdf:type owl:ObjectProperty ;
+                                           rdfs:domain untitled-ontology-5:Médicament ;
+                                           rdfs:range untitled-ontology-5:ImpactEnvironnemental .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#interagitAvec
+untitled-ontology-5:interagitAvec rdf:type owl:ObjectProperty ;
+                                  rdfs:domain untitled-ontology-5:Médicament ;
+                                  rdfs:range untitled-ontology-5:Médicament .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#contreindiqueAvec
+untitled-ontology-5:contreindiqueAvec rdf:type owl:ObjectProperty ;
+                                      rdfs:domain untitled-ontology-5:Médicament ;
+                                      rdfs:range untitled-ontology-5:Maladie .
+
+
+###  ============================================
+###  OBJECT PROPERTIES POUR SYMPTÔME
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#indiquePresenceDe
+untitled-ontology-5:indiquePresenceDe rdf:type owl:ObjectProperty ;
+                                      rdfs:domain untitled-ontology-5:Symptôme ;
+                                      rdfs:range untitled-ontology-5:Maladie .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#observéPar
+untitled-ontology-5:observéPar rdf:type owl:ObjectProperty ;
+                               rdfs:domain untitled-ontology-5:Symptôme ;
+                               rdfs:range untitled-ontology-5:Patient .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#évaluéPar
+untitled-ontology-5:évaluéPar rdf:type owl:ObjectProperty ;
+                              rdfs:domain untitled-ontology-5:Symptôme ;
+                              rdfs:range untitled-ontology-5:ProfessionnelSanté .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#nécessiteExamen
+untitled-ontology-5:nécessiteExamen rdf:type owl:ObjectProperty ;
+                                    rdfs:domain untitled-ontology-5:Symptôme ;
+                                    rdfs:range untitled-ontology-5:ExamenMedical .
+
+
 #################################################################
 #    Data properties
 #################################################################
@@ -153,6 +331,426 @@ untitled-ontology-5:niveauImpact rdf:type owl:DatatypeProperty ;
 untitled-ontology-5:âgePatient rdf:type owl:DatatypeProperty ;
                                rdfs:domain untitled-ontology-5:Patient ;
                                rdfs:range xsd:integer .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#idPatient
+untitled-ontology-5:idPatient rdf:type owl:DatatypeProperty ;
+                              rdfs:domain untitled-ontology-5:Patient ;
+                              rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#adressePatient
+untitled-ontology-5:adressePatient rdf:type owl:DatatypeProperty ;
+                                   rdfs:domain untitled-ontology-5:Patient ;
+                                   rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#telephonePatient
+untitled-ontology-5:telephonePatient rdf:type owl:DatatypeProperty ;
+                                     rdfs:domain untitled-ontology-5:Patient ;
+                                     rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#emailPatient
+untitled-ontology-5:emailPatient rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:Patient ;
+                                 rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#numeroSecuriteSociale
+untitled-ontology-5:numeroSecuriteSociale rdf:type owl:DatatypeProperty ;
+                                          rdfs:domain untitled-ontology-5:Patient ;
+                                          rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#groupeSanguin
+untitled-ontology-5:groupeSanguin rdf:type owl:DatatypeProperty ;
+                                  rdfs:domain untitled-ontology-5:Patient ;
+                                  rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#allergies
+untitled-ontology-5:allergies rdf:type owl:DatatypeProperty ;
+                              rdfs:domain untitled-ontology-5:Patient ;
+                              rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#antecedentsMedicaux
+untitled-ontology-5:antecedentsMedicaux rdf:type owl:DatatypeProperty ;
+                                        rdfs:domain untitled-ontology-5:Patient ;
+                                        rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#traitementEnCours
+untitled-ontology-5:traitementEnCours rdf:type owl:DatatypeProperty ;
+                                      rdfs:domain untitled-ontology-5:Patient ;
+                                      rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#dateNaissance
+untitled-ontology-5:dateNaissance rdf:type owl:DatatypeProperty ;
+                                  rdfs:domain untitled-ontology-5:Patient ;
+                                  rdfs:range xsd:date .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#poids
+untitled-ontology-5:poids rdf:type owl:DatatypeProperty ;
+                          rdfs:domain untitled-ontology-5:Patient ;
+                          rdfs:range xsd:float .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#taille
+untitled-ontology-5:taille rdf:type owl:DatatypeProperty ;
+                           rdfs:domain untitled-ontology-5:Patient ;
+                           rdfs:range xsd:float .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#idOrgane
+untitled-ontology-5:idOrgane rdf:type owl:DatatypeProperty ;
+                             rdfs:domain untitled-ontology-5:Organe ;
+                             rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#nomOrgane
+untitled-ontology-5:nomOrgane rdf:type owl:DatatypeProperty ;
+                              rdfs:domain untitled-ontology-5:Organe ;
+                              rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#système
+untitled-ontology-5:système rdf:type owl:DatatypeProperty ;
+                            rdfs:domain untitled-ontology-5:Organe ;
+                            rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#fonction
+untitled-ontology-5:fonction rdf:type owl:DatatypeProperty ;
+                             rdfs:domain untitled-ontology-5:Organe ;
+                             rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#localisation
+untitled-ontology-5:localisation rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:Organe ;
+                                 rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#tailleApproximative
+untitled-ontology-5:tailleApproximative rdf:type owl:DatatypeProperty ;
+                                        rdfs:domain untitled-ontology-5:Organe ;
+                                        rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#poidsOrgane
+untitled-ontology-5:poidsOrgane rdf:type owl:DatatypeProperty ;
+                                rdfs:domain untitled-ontology-5:Organe ;
+                                rdfs:range xsd:float .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#vascularisation
+untitled-ontology-5:vascularisation rdf:type owl:DatatypeProperty ;
+                                    rdfs:domain untitled-ontology-5:Organe ;
+                                    rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#innervation
+untitled-ontology-5:innervation rdf:type owl:DatatypeProperty ;
+                                rdfs:domain untitled-ontology-5:Organe ;
+                                rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#idEffetSecondaire
+untitled-ontology-5:idEffetSecondaire rdf:type owl:DatatypeProperty ;
+                                      rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                      rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#nomEffet
+untitled-ontology-5:nomEffet rdf:type owl:DatatypeProperty ;
+                             rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                             rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#description
+untitled-ontology-5:description rdf:type owl:DatatypeProperty ;
+                                rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#gravitéEffet
+untitled-ontology-5:gravitéEffet rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                 rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#fréquence
+untitled-ontology-5:fréquence rdf:type owl:DatatypeProperty ;
+                              rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                              rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#délaiApparition
+untitled-ontology-5:délaiApparition rdf:type owl:DatatypeProperty ;
+                                    rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                    rdfs:range xsd:integer .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#duréeTypique
+untitled-ontology-5:duréeTypique rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                 rdfs:range xsd:integer .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#réversible
+untitled-ontology-5:réversible rdf:type owl:DatatypeProperty ;
+                               rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                               rdfs:range xsd:boolean .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#nécessiteArrêtTraitement
+untitled-ontology-5:nécessiteArrêtTraitement rdf:type owl:DatatypeProperty ;
+                                             rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                             rdfs:range xsd:boolean .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#symptomesAssociés
+untitled-ontology-5:symptomesAssociés rdf:type owl:DatatypeProperty ;
+                                      rdfs:domain untitled-ontology-5:EffetSecondaire ;
+                                      rdfs:range xsd:string .
+
+
+###  ============================================
+###  DATA PROPERTIES POUR MÉDECIN
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#idMedecin
+untitled-ontology-5:idMedecin rdf:type owl:DatatypeProperty ;
+                              rdfs:domain untitled-ontology-5:Médecin ;
+                              rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#nomMedecin
+untitled-ontology-5:nomMedecin rdf:type owl:DatatypeProperty ;
+                               rdfs:domain untitled-ontology-5:Médecin ;
+                               rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#prenomMedecin
+untitled-ontology-5:prenomMedecin rdf:type owl:DatatypeProperty ;
+                                  rdfs:domain untitled-ontology-5:Médecin ;
+                                  rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#spécialité
+untitled-ontology-5:spécialité rdf:type owl:DatatypeProperty ;
+                               rdfs:domain untitled-ontology-5:Médecin ;
+                               rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#numeroLicence
+untitled-ontology-5:numeroLicence rdf:type owl:DatatypeProperty ;
+                                  rdfs:domain untitled-ontology-5:Médecin ;
+                                  rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#numeroOrdre
+untitled-ontology-5:numeroOrdre rdf:type owl:DatatypeProperty ;
+                                rdfs:domain untitled-ontology-5:Médecin ;
+                                rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#annéesExpérience
+untitled-ontology-5:annéesExpérience rdf:type owl:DatatypeProperty ;
+                                     rdfs:domain untitled-ontology-5:Médecin ;
+                                     rdfs:range xsd:integer .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#diplome
+untitled-ontology-5:diplome rdf:type owl:DatatypeProperty ;
+                            rdfs:domain untitled-ontology-5:Médecin ;
+                            rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#universitéDiplome
+untitled-ontology-5:universitéDiplome rdf:type owl:DatatypeProperty ;
+                                      rdfs:domain untitled-ontology-5:Médecin ;
+                                      rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#telephoneMedecin
+untitled-ontology-5:telephoneMedecin rdf:type owl:DatatypeProperty ;
+                                     rdfs:domain untitled-ontology-5:Médecin ;
+                                     rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#emailMedecin
+untitled-ontology-5:emailMedecin rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:Médecin ;
+                                 rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#horairesConsultation
+untitled-ontology-5:horairesConsultation rdf:type owl:DatatypeProperty ;
+                                         rdfs:domain untitled-ontology-5:Médecin ;
+                                         rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#tarifConsultation
+untitled-ontology-5:tarifConsultation rdf:type owl:DatatypeProperty ;
+                                      rdfs:domain untitled-ontology-5:Médecin ;
+                                      rdfs:range xsd:float .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#conventionné
+untitled-ontology-5:conventionné rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:Médecin ;
+                                 rdfs:range xsd:boolean .
+
+
+###  ============================================
+###  DATA PROPERTIES POUR CONSULTATION
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#idConsultation
+untitled-ontology-5:idConsultation rdf:type owl:DatatypeProperty ;
+                                   rdfs:domain untitled-ontology-5:Consultation ;
+                                   rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#dateConsultation
+untitled-ontology-5:dateConsultation rdf:type owl:DatatypeProperty ;
+                                     rdfs:domain untitled-ontology-5:Consultation ;
+                                     rdfs:range xsd:date .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#heureDebut
+untitled-ontology-5:heureDebut rdf:type owl:DatatypeProperty ;
+                               rdfs:domain untitled-ontology-5:Consultation ;
+                               rdfs:range xsd:time .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#heureFin
+untitled-ontology-5:heureFin rdf:type owl:DatatypeProperty ;
+                             rdfs:domain untitled-ontology-5:Consultation ;
+                             rdfs:range xsd:time .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#dureeMinutes
+untitled-ontology-5:dureeMinutes rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:Consultation ;
+                                 rdfs:range xsd:integer .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#motifConsultation
+untitled-ontology-5:motifConsultation rdf:type owl:DatatypeProperty ;
+                                      rdfs:domain untitled-ontology-5:Consultation ;
+                                      rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#diagnosticPosé
+untitled-ontology-5:diagnosticPosé rdf:type owl:DatatypeProperty ;
+                                   rdfs:domain untitled-ontology-5:Consultation ;
+                                   rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#notesMedicales
+untitled-ontology-5:notesMedicales rdf:type owl:DatatypeProperty ;
+                                   rdfs:domain untitled-ontology-5:Consultation ;
+                                   rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#examenClinique
+untitled-ontology-5:examenClinique rdf:type owl:DatatypeProperty ;
+                                   rdfs:domain untitled-ontology-5:Consultation ;
+                                   rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#prixConsultation
+untitled-ontology-5:prixConsultation rdf:type owl:DatatypeProperty ;
+                                     rdfs:domain untitled-ontology-5:Consultation ;
+                                     rdfs:range xsd:float .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#urgence
+untitled-ontology-5:urgence rdf:type owl:DatatypeProperty ;
+                            rdfs:domain untitled-ontology-5:Consultation ;
+                            rdfs:range xsd:boolean .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#typeConsultation
+untitled-ontology-5:typeConsultation rdf:type owl:DatatypeProperty ;
+                                     rdfs:domain untitled-ontology-5:Consultation ;
+                                     rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#ordonnanceEmise
+untitled-ontology-5:ordonnanceEmise rdf:type owl:DatatypeProperty ;
+                                    rdfs:domain untitled-ontology-5:Consultation ;
+                                    rdfs:range xsd:boolean .
+
+
+###  ============================================
+###  DATA PROPERTIES POUR MÉDICAMENT
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#idMedicament
+untitled-ontology-5:idMedicament rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:Médicament ;
+                                 rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#nomCommercial
+untitled-ontology-5:nomCommercial rdf:type owl:DatatypeProperty ;
+                                  rdfs:domain untitled-ontology-5:Médicament ;
+                                  rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#principeActif
+untitled-ontology-5:principeActif rdf:type owl:DatatypeProperty ;
+                                  rdfs:domain untitled-ontology-5:Médicament ;
+                                  rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#forme
+untitled-ontology-5:forme rdf:type owl:DatatypeProperty ;
+                          rdfs:domain untitled-ontology-5:Médicament ;
+                          rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#dosageStandard
+untitled-ontology-5:dosageStandard rdf:type owl:DatatypeProperty ;
+                                   rdfs:domain untitled-ontology-5:Médicament ;
+                                   rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#concentration
+untitled-ontology-5:concentration rdf:type owl:DatatypeProperty ;
+                                  rdfs:domain untitled-ontology-5:Médicament ;
+                                  rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#fabricant
+untitled-ontology-5:fabricant rdf:type owl:DatatypeProperty ;
+                              rdfs:domain untitled-ontology-5:Médicament ;
+                              rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#paysOrigine
+untitled-ontology-5:paysOrigine rdf:type owl:DatatypeProperty ;
+                                rdfs:domain untitled-ontology-5:Médicament ;
+                                rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#dateExpiration
+untitled-ontology-5:dateExpiration rdf:type owl:DatatypeProperty ;
+                                   rdfs:domain untitled-ontology-5:Médicament ;
+                                   rdfs:range xsd:date .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#prix
+untitled-ontology-5:prix rdf:type owl:DatatypeProperty ;
+                         rdfs:domain untitled-ontology-5:Médicament ;
+                         rdfs:range xsd:float .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#remboursable
+untitled-ontology-5:remboursable rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:Médicament ;
+                                 rdfs:range xsd:boolean .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#prescriptionObligatoire
+untitled-ontology-5:prescriptionObligatoire rdf:type owl:DatatypeProperty ;
+                                            rdfs:domain untitled-ontology-5:Médicament ;
+                                            rdfs:range xsd:boolean .
+
+
+###  ============================================
+###  DATA PROPERTIES POUR SYMPTÔME
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#idSymptome
+untitled-ontology-5:idSymptome rdf:type owl:DatatypeProperty ;
+                               rdfs:domain untitled-ontology-5:Symptôme ;
+                               rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#nomSymptome
+untitled-ontology-5:nomSymptome rdf:type owl:DatatypeProperty ;
+                                rdfs:domain untitled-ontology-5:Symptôme ;
+                                rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#descriptionSymptome
+untitled-ontology-5:descriptionSymptome rdf:type owl:DatatypeProperty ;
+                                        rdfs:domain untitled-ontology-5:Symptôme ;
+                                        rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#intensité
+untitled-ontology-5:intensité rdf:type owl:DatatypeProperty ;
+                              rdfs:domain untitled-ontology-5:Symptôme ;
+                              rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#durée
+untitled-ontology-5:durée rdf:type owl:DatatypeProperty ;
+                          rdfs:domain untitled-ontology-5:Symptôme ;
+                          rdfs:range xsd:integer .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#fréquenceSymptome
+untitled-ontology-5:fréquenceSymptome rdf:type owl:DatatypeProperty ;
+                                      rdfs:domain untitled-ontology-5:Symptôme ;
+                                      rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#typeSymptome
+untitled-ontology-5:typeSymptome rdf:type owl:DatatypeProperty ;
+                                 rdfs:domain untitled-ontology-5:Symptôme ;
+                                 rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#localisationSymptome
+untitled-ontology-5:localisationSymptome rdf:type owl:DatatypeProperty ;
+                                         rdfs:domain untitled-ontology-5:Symptôme ;
+                                         rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#evolutionTypique
+untitled-ontology-5:evolutionTypique rdf:type owl:DatatypeProperty ;
+                                     rdfs:domain untitled-ontology-5:Symptôme ;
+                                     rdfs:range xsd:string .
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#impactQualiteVie
+untitled-ontology-5:impactQualiteVie rdf:type owl:DatatypeProperty ;
+                                     rdfs:domain untitled-ontology-5:Symptôme ;
+                                     rdfs:range xsd:string .
 
 
 #################################################################
@@ -316,6 +914,11 @@ untitled-ontology-5:Phytothérapie rdf:type owl:Class ;
                                   rdfs:subClassOf untitled-ontology-5:ThérapieNaturelle .
 
 
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Consultation
+untitled-ontology-5:Consultation rdf:type owl:Class ;
+                                 rdfs:subClassOf untitled-ontology-5:Sante .
+
+
 ###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Sante
 untitled-ontology-5:Sante rdf:type owl:Class .
 
@@ -371,6 +974,31 @@ untitled-ontology-5:Énergie rdf:type owl:Class ;
                             rdfs:subClassOf untitled-ontology-5:ConsommationRessources .
 
 
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#EffetSecondaire
+untitled-ontology-5:EffetSecondaire rdf:type owl:Class ;
+                                    rdfs:subClassOf untitled-ontology-5:Sante .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#ExamenMedical
+untitled-ontology-5:ExamenMedical rdf:type owl:Class ;
+                                  rdfs:subClassOf untitled-ontology-5:Sante .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Organe
+untitled-ontology-5:Organe rdf:type owl:Class ;
+                           rdfs:subClassOf untitled-ontology-5:Sante .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#ProfessionnelSanté
+untitled-ontology-5:ProfessionnelSanté rdf:type owl:Class ;
+                                       rdfs:subClassOf untitled-ontology-5:Sante .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Système
+untitled-ontology-5:Système rdf:type owl:Class ;
+                            rdfs:subClassOf untitled-ontology-5:Sante .
+
+
 #################################################################
 #    Individuals
 #################################################################
@@ -398,16 +1026,69 @@ untitled-ontology-5:Diabète rdf:type owl:NamedIndividual ,
 
 ###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Dr_Benali
 untitled-ontology-5:Dr_Benali rdf:type owl:NamedIndividual ,
-                                       untitled-ontology-5:Endocrinologue ;
+                                       untitled-ontology-5:Médecin ;
+                              untitled-ontology-5:nomMedecin "Benali" ;
+                              untitled-ontology-5:prenomMedecin "Karim" ;
+                              untitled-ontology-5:spécialité "Endocrinologue" ;
+                              untitled-ontology-5:numeroOrdre "78945" ;
+                              untitled-ontology-5:numeroLicence "LIC-003" ;
+                              untitled-ontology-5:annéesExpérience "20"^^xsd:int ;
+                              untitled-ontology-5:diplome "Doctorat en Endocrinologie" ;
+                              untitled-ontology-5:universitéDiplome "Université de Médecine de Tunis" ;
+                              untitled-ontology-5:telephoneMedecin "+216 71 234 567" ;
+                              untitled-ontology-5:emailMedecin "k.benali@clinique.tn" ;
+                              untitled-ontology-5:horairesConsultation "Lundi-Jeudi 10h-17h" ;
+                              untitled-ontology-5:tarifConsultation "50.0"^^xsd:float ;
+                              untitled-ontology-5:conventionné "true"^^xsd:boolean ;
+                              untitled-ontology-5:soigne untitled-ontology-5:Ahmed ;
+                              untitled-ontology-5:diagnostique untitled-ontology-5:Diabète ;
+                              untitled-ontology-5:prescrit untitled-ontology-5:Metformine ;
                               untitled-ontology-5:spécialiséDans untitled-ontology-5:Diabète ;
                               untitled-ontology-5:aNomM "Dr_Benali" .
 
 
 ###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Dr_Karim
 untitled-ontology-5:Dr_Karim rdf:type owl:NamedIndividual ,
-                                      untitled-ontology-5:Généraliste ;
+                                      untitled-ontology-5:Médecin ;
+                             untitled-ontology-5:nomMedecin "Karim" ;
+                             untitled-ontology-5:prenomMedecin "Sami" ;
+                             untitled-ontology-5:spécialité "Médecin généraliste" ;
+                             untitled-ontology-5:numeroOrdre "56789" ;
+                             untitled-ontology-5:numeroLicence "LIC-002" ;
+                             untitled-ontology-5:annéesExpérience "12"^^xsd:int ;
+                             untitled-ontology-5:diplome "Doctorat en Médecine Générale" ;
+                             untitled-ontology-5:universitéDiplome "Faculté de Médecine de Sousse" ;
+                             untitled-ontology-5:telephoneMedecin "+216 73 456 789" ;
+                             untitled-ontology-5:emailMedecin "s.karim@cabinet.tn" ;
+                             untitled-ontology-5:horairesConsultation "Lundi-Samedi 8h-19h" ;
+                             untitled-ontology-5:tarifConsultation "30.0"^^xsd:float ;
+                             untitled-ontology-5:conventionné "true"^^xsd:boolean ;
+                             untitled-ontology-5:soigne untitled-ontology-5:Ali ;
+                             untitled-ontology-5:diagnostique untitled-ontology-5:Grippe ;
                              untitled-ontology-5:prescrit untitled-ontology-5:Paracétamol ;
                              untitled-ontology-5:aNomM "Dr_Karim" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#DrMartin
+untitled-ontology-5:DrMartin rdf:type owl:NamedIndividual ,
+                                      untitled-ontology-5:Médecin ;
+                             untitled-ontology-5:nomMedecin "Martin" ;
+                             untitled-ontology-5:prenomMedecin "Jean" ;
+                             untitled-ontology-5:spécialité "Pneumologue" ;
+                             untitled-ontology-5:numeroOrdre "12345" ;
+                             untitled-ontology-5:numeroLicence "LIC-001" ;
+                             untitled-ontology-5:annéesExpérience "15"^^xsd:int ;
+                             untitled-ontology-5:diplome "Doctorat en Pneumologie" ;
+                             untitled-ontology-5:universitéDiplome "Université Paris-Descartes" ;
+                             untitled-ontology-5:telephoneMedecin "+33 1 23 45 67 89" ;
+                             untitled-ontology-5:emailMedecin "j.martin@hopital.fr" ;
+                             untitled-ontology-5:horairesConsultation "Lundi-Vendredi 9h-18h" ;
+                             untitled-ontology-5:tarifConsultation "60.0"^^xsd:float ;
+                             untitled-ontology-5:conventionné "true"^^xsd:boolean ;
+                             untitled-ontology-5:soigne untitled-ontology-5:Fatma ;
+                             untitled-ontology-5:diagnostique untitled-ontology-5:Asthme ;
+                             untitled-ontology-5:prescrit untitled-ontology-5:Paracétamol ;
+                             untitled-ontology-5:aNomM "DrMartin" .
 
 
 ###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Faible
@@ -419,6 +1100,21 @@ untitled-ontology-5:Faible rdf:type owl:NamedIndividual ,
 ###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Fièvre
 untitled-ontology-5:Fièvre rdf:type owl:NamedIndividual ,
                                     untitled-ontology-5:Symptôme ;
+                           untitled-ontology-5:indiquePresenceDe untitled-ontology-5:Grippe ,
+                                                                  untitled-ontology-5:COVID19 ,
+                                                                  untitled-ontology-5:Angine ;
+                           untitled-ontology-5:observéPar untitled-ontology-5:Ali ;
+                           untitled-ontology-5:évaluéPar untitled-ontology-5:CardiologueClinique ;
+                           untitled-ontology-5:idSymptome "SYMP-FIEV-001" ;
+                           untitled-ontology-5:nomSymptome "Fièvre" ;
+                           untitled-ontology-5:descriptionSymptome "Élévation anormale de la température corporelle au-dessus de 38°C" ;
+                           untitled-ontology-5:intensité "Forte" ;
+                           untitled-ontology-5:durée 5 ;
+                           untitled-ontology-5:fréquenceSymptome "Permanent" ;
+                           untitled-ontology-5:typeSymptome "Physique" ;
+                           untitled-ontology-5:localisationSymptome "Corps entier" ;
+                           untitled-ontology-5:evolutionTypique "Augmentation progressive puis diminution après traitement" ;
+                           untitled-ontology-5:impactQualiteVie "Élevé" ;
                            untitled-ontology-5:aNomS "Fièvre" .
 
 
@@ -431,6 +1127,19 @@ untitled-ontology-5:Grippe rdf:type owl:NamedIndividual ,
 ###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#InfusionThym
 untitled-ontology-5:InfusionThym rdf:type owl:NamedIndividual ,
                                           untitled-ontology-5:Phytothérapie ;
+                                 untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                                 untitled-ontology-5:idMedicament "MED-THYM-007" ;
+                                 untitled-ontology-5:nomCommercial "Infusion de Thym Bio" ;
+                                 untitled-ontology-5:principeActif "Thymus vulgaris (thym séché)" ;
+                                 untitled-ontology-5:forme "Sirop" ;
+                                 untitled-ontology-5:dosageStandard "1 sachet/tasse" ;
+                                 untitled-ontology-5:concentration "1.5g par sachet" ;
+                                 untitled-ontology-5:fabricant "Herboristerie Naturelle" ;
+                                 untitled-ontology-5:paysOrigine "France" ;
+                                 untitled-ontology-5:dateExpiration "2026-05-30"^^xsd:date ;
+                                 untitled-ontology-5:prix 6.50 ;
+                                 untitled-ontology-5:remboursable "false"^^xsd:boolean ;
+                                 untitled-ontology-5:prescriptionObligatoire "false"^^xsd:boolean ;
                                  untitled-ontology-5:aNomT "InfusionThym" ;
                                  untitled-ontology-5:dosage 1 ;
                                  untitled-ontology-5:duréeTraitement 7 .
@@ -439,6 +1148,20 @@ untitled-ontology-5:InfusionThym rdf:type owl:NamedIndividual ,
 ###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Insuline
 untitled-ontology-5:Insuline rdf:type owl:NamedIndividual ,
                                       untitled-ontology-5:Biologique ;
+                             untitled-ontology-5:provoqueEffetSecondaire untitled-ontology-5:Hypoglycémie ;
+                             untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                             untitled-ontology-5:idMedicament "MED-INSU-005" ;
+                             untitled-ontology-5:nomCommercial "Insuline Lantus" ;
+                             untitled-ontology-5:principeActif "Insuline glargine" ;
+                             untitled-ontology-5:forme "Injectable" ;
+                             untitled-ontology-5:dosageStandard "100 UI/ml" ;
+                             untitled-ontology-5:concentration "100 unités par ml" ;
+                             untitled-ontology-5:fabricant "Sanofi-Aventis" ;
+                             untitled-ontology-5:paysOrigine "Allemagne" ;
+                             untitled-ontology-5:dateExpiration "2026-11-30"^^xsd:date ;
+                             untitled-ontology-5:prix 45.00 ;
+                             untitled-ontology-5:remboursable "true"^^xsd:boolean ;
+                             untitled-ontology-5:prescriptionObligatoire "true"^^xsd:boolean ;
                              untitled-ontology-5:aNomT "Insuline" ;
                              untitled-ontology-5:dosage 2 ;
                              untitled-ontology-5:duréeTraitement 15 .
@@ -463,9 +1186,93 @@ untitled-ontology-5:Lina rdf:type owl:NamedIndividual ,
 untitled-ontology-5:Paracétamol rdf:type owl:NamedIndividual ,
                                          untitled-ontology-5:Chimique ;
                                 untitled-ontology-5:traite untitled-ontology-5:Grippe ;
+                                untitled-ontology-5:provoqueEffetSecondaire untitled-ontology-5:Somnolence ;
+                                untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                                untitled-ontology-5:idMedicament "MED-PARA-001" ;
+                                untitled-ontology-5:nomCommercial "Paracétamol" ;
+                                untitled-ontology-5:principeActif "Paracétamol" ;
+                                untitled-ontology-5:forme "Comprimé" ;
+                                untitled-ontology-5:dosageStandard "500mg" ;
+                                untitled-ontology-5:concentration "500mg/comprimé" ;
+                                untitled-ontology-5:fabricant "Sanofi" ;
+                                untitled-ontology-5:paysOrigine "France" ;
+                                untitled-ontology-5:dateExpiration "2026-12-31"^^xsd:date ;
+                                untitled-ontology-5:prix 3.50 ;
+                                untitled-ontology-5:remboursable "true"^^xsd:boolean ;
+                                untitled-ontology-5:prescriptionObligatoire "false"^^xsd:boolean ;
                                 untitled-ontology-5:aNomT "Paracétamol" ;
                                 untitled-ontology-5:dosage 3 ;
                                 untitled-ontology-5:duréeTraitement 15 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Amoxicilline
+untitled-ontology-5:Amoxicilline rdf:type owl:NamedIndividual ,
+                                          untitled-ontology-5:Chimique ;
+                                 untitled-ontology-5:traite untitled-ontology-5:Angine ;
+                                 untitled-ontology-5:provoqueEffetSecondaire untitled-ontology-5:NauséesMédicament ;
+                                 untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Élevé ;
+                                 untitled-ontology-5:interagitAvec untitled-ontology-5:Metformine ;
+                                 untitled-ontology-5:idMedicament "MED-AMOX-002" ;
+                                 untitled-ontology-5:nomCommercial "Amoxicilline" ;
+                                 untitled-ontology-5:principeActif "Amoxicilline trihydratée" ;
+                                 untitled-ontology-5:forme "Gélule" ;
+                                 untitled-ontology-5:dosageStandard "1g" ;
+                                 untitled-ontology-5:concentration "1000mg/gélule" ;
+                                 untitled-ontology-5:fabricant "Biogaran" ;
+                                 untitled-ontology-5:paysOrigine "France" ;
+                                 untitled-ontology-5:dateExpiration "2027-06-30"^^xsd:date ;
+                                 untitled-ontology-5:prix 5.20 ;
+                                 untitled-ontology-5:remboursable "true"^^xsd:boolean ;
+                                 untitled-ontology-5:prescriptionObligatoire "true"^^xsd:boolean ;
+                                 untitled-ontology-5:aNomT "Amoxicilline" ;
+                                 untitled-ontology-5:dosage 3 ;
+                                 untitled-ontology-5:duréeTraitement 7 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Ventoline
+untitled-ontology-5:Ventoline rdf:type owl:NamedIndividual ,
+                                       untitled-ontology-5:Biologique ;
+                              untitled-ontology-5:traite untitled-ontology-5:Asthme ;
+                              untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                              untitled-ontology-5:contreindiqueAvec untitled-ontology-5:Hypertension ;
+                              untitled-ontology-5:idMedicament "MED-VENT-003" ;
+                              untitled-ontology-5:nomCommercial "Ventoline" ;
+                              untitled-ontology-5:principeActif "Salbutamol" ;
+                              untitled-ontology-5:forme "Injectable" ;
+                              untitled-ontology-5:dosageStandard "100µg/dose" ;
+                              untitled-ontology-5:concentration "100µg par inhalation" ;
+                              untitled-ontology-5:fabricant "GlaxoSmithKline" ;
+                              untitled-ontology-5:paysOrigine "Royaume-Uni" ;
+                              untitled-ontology-5:dateExpiration "2026-08-15"^^xsd:date ;
+                              untitled-ontology-5:prix 8.90 ;
+                              untitled-ontology-5:remboursable "true"^^xsd:boolean ;
+                              untitled-ontology-5:prescriptionObligatoire "true"^^xsd:boolean ;
+                              untitled-ontology-5:aNomT "Ventoline" ;
+                              untitled-ontology-5:dosage 2 ;
+                              untitled-ontology-5:duréeTraitement 30 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Metformine
+untitled-ontology-5:Metformine rdf:type owl:NamedIndividual ,
+                                        untitled-ontology-5:Chimique ;
+                               untitled-ontology-5:traite untitled-ontology-5:Diabète ;
+                               untitled-ontology-5:interagitAvec untitled-ontology-5:Amoxicilline ;
+                               untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                               untitled-ontology-5:idMedicament "MED-METF-004" ;
+                               untitled-ontology-5:nomCommercial "Metformine Sandoz" ;
+                               untitled-ontology-5:principeActif "Metformine chlorhydrate" ;
+                               untitled-ontology-5:forme "Comprimé" ;
+                               untitled-ontology-5:dosageStandard "850mg" ;
+                               untitled-ontology-5:concentration "850mg/comprimé" ;
+                               untitled-ontology-5:fabricant "Sandoz" ;
+                               untitled-ontology-5:paysOrigine "Suisse" ;
+                               untitled-ontology-5:dateExpiration "2027-03-20"^^xsd:date ;
+                               untitled-ontology-5:prix 4.75 ;
+                               untitled-ontology-5:remboursable "true"^^xsd:boolean ;
+                               untitled-ontology-5:prescriptionObligatoire "true"^^xsd:boolean ;
+                               untitled-ontology-5:aNomT "Metformine" ;
+                               untitled-ontology-5:dosage 2 ;
+                               untitled-ontology-5:duréeTraitement 90 .
 
 
 ###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Said
@@ -487,6 +1294,22 @@ untitled-ontology-5:Said rdf:type owl:NamedIndividual ,
 ###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Toux
 untitled-ontology-5:Toux rdf:type owl:NamedIndividual ,
                                   untitled-ontology-5:Symptôme ;
+                         untitled-ontology-5:indiquePresenceDe untitled-ontology-5:Asthme ,
+                                                                untitled-ontology-5:COVID19 ;
+                         untitled-ontology-5:observéPar untitled-ontology-5:Lina ,
+                                                        untitled-ontology-5:Fatma ;
+                         untitled-ontology-5:évaluéPar untitled-ontology-5:Pneumologue ;
+                         untitled-ontology-5:nécessiteExamen untitled-ontology-5:RadiographiePulmonaire ;
+                         untitled-ontology-5:idSymptome "SYMP-TOUX-002" ;
+                         untitled-ontology-5:nomSymptome "Toux" ;
+                         untitled-ontology-5:descriptionSymptome "Expulsion brusque et bruyante d'air des poumons par réflexe de défense" ;
+                         untitled-ontology-5:intensité "Moyenne" ;
+                         untitled-ontology-5:durée 10 ;
+                         untitled-ontology-5:fréquenceSymptome "Intermittent" ;
+                         untitled-ontology-5:typeSymptome "Physique" ;
+                         untitled-ontology-5:localisationSymptome "Voies respiratoires, thorax" ;
+                         untitled-ontology-5:evolutionTypique "Variable selon la cause, peut persister plusieurs semaines" ;
+                         untitled-ontology-5:impactQualiteVie "Moyen" ;
                          untitled-ontology-5:aNomS "Toux" .
 
 
@@ -496,6 +1319,7 @@ untitled-ontology-5:Élevé rdf:type owl:NamedIndividual ,
                           untitled-ontology-5:niveauImpact "Élevé" .
 
 
+<<<<<<< Updated upstream
 ### Classe Environnement
 untitled-ontology-5:Environnement rdf:type owl:Class ;
   rdfs:label "Environnement"@fr ;
@@ -512,6 +1336,748 @@ untitled-ontology-5:aPourImpact rdf:type owl:ObjectProperty ;
   rdfs:range untitled-ontology-5:ImpactEnvironnemental ;
   rdfs:label "a pour impact"@fr ;
   rdfs:comment "Associe un environnement à son ou ses impacts environnementaux."@fr .
+=======
+###  ============================================
+###  NOUVELLES MALADIES
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Hypertension
+untitled-ontology-5:Hypertension rdf:type owl:NamedIndividual ,
+                                          untitled-ontology-5:Chronique ;
+                                 untitled-ontology-5:aSymptôme untitled-ontology-5:MauxDeTête ,
+                                                               untitled-ontology-5:Fatigue ;
+                                 untitled-ontology-5:aNomMaladie "Hypertension" ;
+                                 untitled-ontology-5:gravitéMaladie "moyenne" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Asthme
+untitled-ontology-5:Asthme rdf:type owl:NamedIndividual ,
+                                    untitled-ontology-5:Chronique ;
+                           untitled-ontology-5:aSymptôme untitled-ontology-5:Essoufflement ,
+                                                         untitled-ontology-5:Toux ,
+                                                         untitled-ontology-5:DouleurThoracique ;
+                           untitled-ontology-5:aNomMaladie "Asthme" ;
+                           untitled-ontology-5:gravitéMaladie "moyenne" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Migraine
+untitled-ontology-5:Migraine rdf:type owl:NamedIndividual ,
+                                      untitled-ontology-5:Aiguë ;
+                             untitled-ontology-5:aSymptôme untitled-ontology-5:MauxDeTête ,
+                                                           untitled-ontology-5:Nausées ;
+                             untitled-ontology-5:aNomMaladie "Migraine" ;
+                             untitled-ontology-5:gravitéMaladie "moyenne" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#COVID19
+untitled-ontology-5:COVID19 rdf:type owl:NamedIndividual ,
+                                     untitled-ontology-5:Virale ;
+                            untitled-ontology-5:aSymptôme untitled-ontology-5:Fièvre ,
+                                                          untitled-ontology-5:Toux ,
+                                                          untitled-ontology-5:Fatigue ,
+                                                          untitled-ontology-5:Essoufflement ;
+                            untitled-ontology-5:aNomMaladie "COVID-19" ;
+                            untitled-ontology-5:gravitéMaladie "élevée" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Angine
+untitled-ontology-5:Angine rdf:type owl:NamedIndividual ,
+                                    untitled-ontology-5:Bactérienne ;
+                           untitled-ontology-5:aSymptôme untitled-ontology-5:Fièvre ,
+                                                         untitled-ontology-5:DouleurGorge ;
+                           untitled-ontology-5:aNomMaladie "Angine" ;
+                           untitled-ontology-5:gravitéMaladie "faible" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Diabète
+untitled-ontology-5:Diabète rdf:type owl:NamedIndividual ,
+                                     untitled-ontology-5:Chronique ;
+                            untitled-ontology-5:aSymptôme untitled-ontology-5:Fatigue ;
+                            untitled-ontology-5:aNomMaladie "Diabète" ;
+                            untitled-ontology-5:gravitéMaladie "élevée" .
+
+
+###  ============================================
+###  NOUVEAUX SYMPTÔMES
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#MauxDeTête
+untitled-ontology-5:MauxDeTête rdf:type owl:NamedIndividual ,
+                                        untitled-ontology-5:Symptôme ;
+                               untitled-ontology-5:indiquePresenceDe untitled-ontology-5:Migraine ,
+                                                                      untitled-ontology-5:Hypertension ;
+                               untitled-ontology-5:observéPar untitled-ontology-5:Ali ,
+                                                              untitled-ontology-5:Ahmed ;
+                               untitled-ontology-5:évaluéPar untitled-ontology-5:CardiologueClinique ;
+                               untitled-ontology-5:nécessiteExamen untitled-ontology-5:Électrocardiogramme ;
+                               untitled-ontology-5:idSymptome "SYMP-MAUX-003" ;
+                               untitled-ontology-5:nomSymptome "Maux de tête" ;
+                               untitled-ontology-5:descriptionSymptome "Douleur localisée ou diffuse au niveau de la tête, pouvant être pulsatile" ;
+                               untitled-ontology-5:intensité "Très forte" ;
+                               untitled-ontology-5:durée 7 ;
+                               untitled-ontology-5:fréquenceSymptome "Intermittent" ;
+                               untitled-ontology-5:typeSymptome "Physique" ;
+                               untitled-ontology-5:localisationSymptome "Crâne, front, tempes" ;
+                               untitled-ontology-5:evolutionTypique "Apparition progressive, pic d'intensité puis diminution" ;
+                               untitled-ontology-5:impactQualiteVie "Élevé" ;
+                               untitled-ontology-5:aNomS "Maux de tête" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Fatigue
+untitled-ontology-5:Fatigue rdf:type owl:NamedIndividual ,
+                                     untitled-ontology-5:Symptôme ;
+                            untitled-ontology-5:indiquePresenceDe untitled-ontology-5:Diabète ,
+                                                                   untitled-ontology-5:COVID19 ,
+                                                                   untitled-ontology-5:Hypertension ;
+                            untitled-ontology-5:observéPar untitled-ontology-5:Ahmed ,
+                                                           untitled-ontology-5:Fatma ;
+                            untitled-ontology-5:évaluéPar untitled-ontology-5:Pneumologue ;
+                            untitled-ontology-5:idSymptome "SYMP-FATIG-004" ;
+                            untitled-ontology-5:nomSymptome "Fatigue" ;
+                            untitled-ontology-5:descriptionSymptome "Sensation de lassitude et d'épuisement physique ou mental persistant" ;
+                            untitled-ontology-5:intensité "Moyenne" ;
+                            untitled-ontology-5:durée 14 ;
+                            untitled-ontology-5:fréquenceSymptome "Permanent" ;
+                            untitled-ontology-5:typeSymptome "Mixte" ;
+                            untitled-ontology-5:localisationSymptome "Générale, corps entier" ;
+                            untitled-ontology-5:evolutionTypique "Augmentation progressive avec possible amélioration après traitement de la cause" ;
+                            untitled-ontology-5:impactQualiteVie "Élevé" ;
+                            untitled-ontology-5:aNomS "Fatigue" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Essoufflement
+untitled-ontology-5:Essoufflement rdf:type owl:NamedIndividual ,
+                                           untitled-ontology-5:Symptôme ;
+                                  untitled-ontology-5:indiquePresenceDe untitled-ontology-5:Asthme ,
+                                                                         untitled-ontology-5:COVID19 ;
+                                  untitled-ontology-5:observéPar untitled-ontology-5:Fatma ;
+                                  untitled-ontology-5:évaluéPar untitled-ontology-5:Pneumologue ;
+                                  untitled-ontology-5:nécessiteExamen untitled-ontology-5:RadiographiePulmonaire ;
+                                  untitled-ontology-5:idSymptome "SYMP-ESOU-005" ;
+                                  untitled-ontology-5:nomSymptome "Essoufflement" ;
+                                  untitled-ontology-5:descriptionSymptome "Difficulté respiratoire caractérisée par une sensation de manque d'air" ;
+                                  untitled-ontology-5:intensité "Forte" ;
+                                  untitled-ontology-5:durée 3 ;
+                                  untitled-ontology-5:fréquenceSymptome "Intermittent" ;
+                                  untitled-ontology-5:typeSymptome "Physique" ;
+                                  untitled-ontology-5:localisationSymptome "Thorax, système respiratoire" ;
+                                  untitled-ontology-5:evolutionTypique "Apparition à l'effort ou au repos, soulagement après traitement bronchodilatateur" ;
+                                  untitled-ontology-5:impactQualiteVie "Élevé" ;
+                                  untitled-ontology-5:aNomS "Essoufflement" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#DouleurThoracique
+untitled-ontology-5:DouleurThoracique rdf:type owl:NamedIndividual ,
+                                               untitled-ontology-5:Symptôme ;
+                                      untitled-ontology-5:indiquePresenceDe untitled-ontology-5:Asthme ;
+                                      untitled-ontology-5:observéPar untitled-ontology-5:Fatma ;
+                                      untitled-ontology-5:évaluéPar untitled-ontology-5:Pneumologue ;
+                                      untitled-ontology-5:nécessiteExamen untitled-ontology-5:RadiographiePulmonaire ;
+                                      untitled-ontology-5:idSymptome "SYMP-DTHO-006" ;
+                                      untitled-ontology-5:nomSymptome "Douleur thoracique" ;
+                                      untitled-ontology-5:descriptionSymptome "Douleur ou gêne ressentie dans la région du thorax, pouvant irradier" ;
+                                      untitled-ontology-5:intensité "Forte" ;
+                                      untitled-ontology-5:durée 2 ;
+                                      untitled-ontology-5:fréquenceSymptome "Intermittent" ;
+                                      untitled-ontology-5:typeSymptome "Physique" ;
+                                      untitled-ontology-5:localisationSymptome "Thorax, cage thoracique" ;
+                                      untitled-ontology-5:evolutionTypique "Apparition aiguë lors de crises, nécessite consultation rapide" ;
+                                      untitled-ontology-5:impactQualiteVie "Élevé" ;
+                                      untitled-ontology-5:aNomS "Douleur thoracique" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Nausées
+untitled-ontology-5:Nausées rdf:type owl:NamedIndividual ,
+                                     untitled-ontology-5:Symptôme ;
+                            untitled-ontology-5:indiquePresenceDe untitled-ontology-5:Migraine ;
+                            untitled-ontology-5:idSymptome "SYMP-NAUS-007" ;
+                            untitled-ontology-5:nomSymptome "Nausées" ;
+                            untitled-ontology-5:descriptionSymptome "Sensation désagréable au niveau de l'estomac avec envie de vomir" ;
+                            untitled-ontology-5:intensité "Moyenne" ;
+                            untitled-ontology-5:durée 4 ;
+                            untitled-ontology-5:fréquenceSymptome "Intermittent" ;
+                            untitled-ontology-5:typeSymptome "Physique" ;
+                            untitled-ontology-5:localisationSymptome "Estomac, abdomen supérieur" ;
+                            untitled-ontology-5:evolutionTypique "Accompagne souvent les maux de tête intenses, s'améliore avec le repos" ;
+                            untitled-ontology-5:impactQualiteVie "Moyen" ;
+                            untitled-ontology-5:aNomS "Nausées" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#DouleurGorge
+untitled-ontology-5:DouleurGorge rdf:type owl:NamedIndividual ,
+                                          untitled-ontology-5:Symptôme ;
+                                 untitled-ontology-5:indiquePresenceDe untitled-ontology-5:Angine ;
+                                 untitled-ontology-5:idSymptome "SYMP-DGOR-008" ;
+                                 untitled-ontology-5:nomSymptome "Douleur de gorge" ;
+                                 untitled-ontology-5:descriptionSymptome "Douleur, brûlure ou irritation ressentie au niveau de la gorge, surtout lors de la déglutition" ;
+                                 untitled-ontology-5:intensité "Forte" ;
+                                 untitled-ontology-5:durée 5 ;
+                                 untitled-ontology-5:fréquenceSymptome "Permanent" ;
+                                 untitled-ontology-5:typeSymptome "Physique" ;
+                                 untitled-ontology-5:localisationSymptome "Gorge, pharynx, amygdales" ;
+                                 untitled-ontology-5:evolutionTypique "S'aggrave progressivement puis s'améliore avec traitement antibiotique" ;
+                                 untitled-ontology-5:impactQualiteVie "Élevé" ;
+                                 untitled-ontology-5:aNomS "Douleur de gorge" .
+
+
+###  ============================================
+###  NOUVEAUX MÉDICAMENTS
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Ibuprofène
+untitled-ontology-5:Ibuprofène rdf:type owl:NamedIndividual ,
+                                        untitled-ontology-5:Chimique ;
+                               untitled-ontology-5:traite untitled-ontology-5:Migraine ;
+                               untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                               untitled-ontology-5:interagitAvec untitled-ontology-5:Paracétamol ;
+                               untitled-ontology-5:contreindiqueAvec untitled-ontology-5:Asthme ;
+                               untitled-ontology-5:idMedicament "MED-IBUP-006" ;
+                               untitled-ontology-5:nomCommercial "Advil" ;
+                               untitled-ontology-5:principeActif "Ibuprofène" ;
+                               untitled-ontology-5:forme "Comprimé" ;
+                               untitled-ontology-5:dosageStandard "400mg" ;
+                               untitled-ontology-5:concentration "400mg/comprimé" ;
+                               untitled-ontology-5:fabricant "Pfizer" ;
+                               untitled-ontology-5:paysOrigine "États-Unis" ;
+                               untitled-ontology-5:dateExpiration "2027-01-31"^^xsd:date ;
+                               untitled-ontology-5:prix 6.30 ;
+                               untitled-ontology-5:remboursable "false"^^xsd:boolean ;
+                               untitled-ontology-5:prescriptionObligatoire "false"^^xsd:boolean ;
+                               untitled-ontology-5:aNomT "Ibuprofène" ;
+                               untitled-ontology-5:dosage 2 ;
+                               untitled-ontology-5:duréeTraitement 5 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Doliprane
+untitled-ontology-5:Doliprane rdf:type owl:NamedIndividual ,
+                                       untitled-ontology-5:Chimique ;
+                              untitled-ontology-5:traite untitled-ontology-5:Grippe ,
+                                                          untitled-ontology-5:COVID19 ;
+                              untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                              untitled-ontology-5:idMedicament "MED-DOLI-008" ;
+                              untitled-ontology-5:nomCommercial "Doliprane 1000" ;
+                              untitled-ontology-5:principeActif "Paracétamol" ;
+                              untitled-ontology-5:forme "Comprimé" ;
+                              untitled-ontology-5:dosageStandard "1g" ;
+                              untitled-ontology-5:concentration "1000mg/comprimé" ;
+                              untitled-ontology-5:fabricant "Sanofi" ;
+                              untitled-ontology-5:paysOrigine "France" ;
+                              untitled-ontology-5:dateExpiration "2026-09-30"^^xsd:date ;
+                              untitled-ontology-5:prix 2.90 ;
+                              untitled-ontology-5:remboursable "true"^^xsd:boolean ;
+                              untitled-ontology-5:prescriptionObligatoire "false"^^xsd:boolean ;
+                              untitled-ontology-5:aNomT "Doliprane" ;
+                              untitled-ontology-5:dosage 3 ;
+                              untitled-ontology-5:duréeTraitement 10 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Metformine
+untitled-ontology-5:Metformine rdf:type owl:NamedIndividual ,
+                                        untitled-ontology-5:Chimique ;
+                               untitled-ontology-5:traite untitled-ontology-5:Diabète ;
+                               untitled-ontology-5:interagitAvec untitled-ontology-5:Amoxicilline ;
+                               untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                               untitled-ontology-5:idMedicament "MED-METF-004" ;
+                               untitled-ontology-5:nomCommercial "Metformine Sandoz" ;
+                               untitled-ontology-5:principeActif "Metformine chlorhydrate" ;
+                               untitled-ontology-5:forme "Comprimé" ;
+                               untitled-ontology-5:dosageStandard "850mg" ;
+                               untitled-ontology-5:concentration "850mg/comprimé" ;
+                               untitled-ontology-5:fabricant "Sandoz" ;
+                               untitled-ontology-5:paysOrigine "Suisse" ;
+                               untitled-ontology-5:dateExpiration "2027-03-20"^^xsd:date ;
+                               untitled-ontology-5:prix 4.75 ;
+                               untitled-ontology-5:remboursable "true"^^xsd:boolean ;
+                               untitled-ontology-5:prescriptionObligatoire "true"^^xsd:boolean ;
+                               untitled-ontology-5:aNomT "Metformine" ;
+                               untitled-ontology-5:dosage 2 ;
+                               untitled-ontology-5:duréeTraitement 90 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#VoltareneGel
+untitled-ontology-5:VoltareneGel rdf:type owl:NamedIndividual ,
+                                         untitled-ontology-5:Chimique ;
+                                 untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Élevé ;
+                                 untitled-ontology-5:contreindiqueAvec untitled-ontology-5:Asthme ;
+                                 untitled-ontology-5:idMedicament "MED-VOLT-009" ;
+                                 untitled-ontology-5:nomCommercial "Voltarene Emulgel" ;
+                                 untitled-ontology-5:principeActif "Diclofénac" ;
+                                 untitled-ontology-5:forme "Crème" ;
+                                 untitled-ontology-5:dosageStandard "1%" ;
+                                 untitled-ontology-5:concentration "10mg/g" ;
+                                 untitled-ontology-5:fabricant "Novartis" ;
+                                 untitled-ontology-5:paysOrigine "Suisse" ;
+                                 untitled-ontology-5:dateExpiration "2026-12-15"^^xsd:date ;
+                                 untitled-ontology-5:prix 8.50 ;
+                                 untitled-ontology-5:remboursable "false"^^xsd:boolean ;
+                                 untitled-ontology-5:prescriptionObligatoire "false"^^xsd:boolean ;
+                                 untitled-ontology-5:aNomT "Voltarene Gel" ;
+                                 untitled-ontology-5:dosage 3 ;
+                                 untitled-ontology-5:duréeTraitement 14 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#NicotinellPatch
+untitled-ontology-5:NicotinellPatch rdf:type owl:NamedIndividual ,
+                                            untitled-ontology-5:Chimique ;
+                                    untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                                    untitled-ontology-5:idMedicament "MED-NICO-010" ;
+                                    untitled-ontology-5:nomCommercial "Nicotinell Patch" ;
+                                    untitled-ontology-5:principeActif "Nicotine" ;
+                                    untitled-ontology-5:forme "Patch" ;
+                                    untitled-ontology-5:dosageStandard "21mg/24h" ;
+                                    untitled-ontology-5:concentration "21mg par patch" ;
+                                    untitled-ontology-5:fabricant "GSK" ;
+                                    untitled-ontology-5:paysOrigine "Royaume-Uni" ;
+                                    untitled-ontology-5:dateExpiration "2027-02-28"^^xsd:date ;
+                                    untitled-ontology-5:prix 25.90 ;
+                                    untitled-ontology-5:remboursable "true"^^xsd:boolean ;
+                                    untitled-ontology-5:prescriptionObligatoire "false"^^xsd:boolean ;
+                                    untitled-ontology-5:aNomT "Nicotinell Patch" ;
+                                    untitled-ontology-5:dosage 1 ;
+                                    untitled-ontology-5:duréeTraitement 60 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Spasfon
+untitled-ontology-5:Spasfon rdf:type owl:NamedIndividual ,
+                                    untitled-ontology-5:Chimique ;
+                            untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                            untitled-ontology-5:idMedicament "MED-SPAS-011" ;
+                            untitled-ontology-5:nomCommercial "Spasfon Lyoc" ;
+                            untitled-ontology-5:principeActif "Phloroglucinol" ;
+                            untitled-ontology-5:forme "Comprimé" ;
+                            untitled-ontology-5:dosageStandard "80mg" ;
+                            untitled-ontology-5:concentration "80mg/comprimé orodispersible" ;
+                            untitled-ontology-5:fabricant "Teva Santé" ;
+                            untitled-ontology-5:paysOrigine "France" ;
+                            untitled-ontology-5:dateExpiration "2027-04-30"^^xsd:date ;
+                            untitled-ontology-5:prix 5.20 ;
+                            untitled-ontology-5:remboursable "true"^^xsd:boolean ;
+                            untitled-ontology-5:prescriptionObligatoire "false"^^xsd:boolean ;
+                            untitled-ontology-5:aNomT "Spasfon" ;
+                            untitled-ontology-5:dosage 2 ;
+                            untitled-ontology-5:duréeTraitement 7 .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Biseptine
+untitled-ontology-5:Biseptine rdf:type owl:NamedIndividual ,
+                                       untitled-ontology-5:Chimique ;
+                               untitled-ontology-5:aImpactEnvironnemental untitled-ontology-5:Faible ;
+                               untitled-ontology-5:idMedicament "MED-BISE-012" ;
+                               untitled-ontology-5:nomCommercial "Biseptine" ;
+                               untitled-ontology-5:principeActif "Chlorhexidine + Benzalkonium" ;
+                               untitled-ontology-5:forme "Crème" ;
+                               untitled-ontology-5:dosageStandard "100ml" ;
+                               untitled-ontology-5:concentration "0.25% + 0.025%" ;
+                               untitled-ontology-5:fabricant "Bayer" ;
+                               untitled-ontology-5:paysOrigine "France" ;
+                               untitled-ontology-5:dateExpiration "2026-10-31"^^xsd:date ;
+                               untitled-ontology-5:prix 4.80 ;
+                               untitled-ontology-5:remboursable "false"^^xsd:boolean ;
+                               untitled-ontology-5:prescriptionObligatoire "false"^^xsd:boolean ;
+                               untitled-ontology-5:aNomT "Biseptine" ;
+                               untitled-ontology-5:dosage 2 ;
+                               untitled-ontology-5:duréeTraitement 10 .
+
+
+###  ============================================
+###  NOUVEAUX PATIENTS AVEC SYMPTÔMES
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Ali
+untitled-ontology-5:Ali rdf:type owl:NamedIndividual ,
+                                 untitled-ontology-5:Adulte ,
+                                 untitled-ontology-5:Patient ;
+                        untitled-ontology-5:présente untitled-ontology-5:Fièvre ,
+                                                      untitled-ontology-5:MauxDeTête ;
+                        untitled-ontology-5:souffreDe untitled-ontology-5:Grippe ;
+                        untitled-ontology-5:idPatient "PAT-001" ;
+                        untitled-ontology-5:aNom "Ali" ;
+                        untitled-ontology-5:aSexe "Homme" ;
+                        untitled-ontology-5:âgePatient "35"^^xsd:integer ;
+                        untitled-ontology-5:dateNaissance "1989-05-15"^^xsd:date ;
+                        untitled-ontology-5:adressePatient "12 Rue de la Paix, 75001 Paris" ;
+                        untitled-ontology-5:telephonePatient "+33 6 12 34 56 78" ;
+                        untitled-ontology-5:emailPatient "ali.patient@email.fr" ;
+                        untitled-ontology-5:numeroSecuriteSociale "1 89 05 75 001 123 45" ;
+                        untitled-ontology-5:groupeSanguin "O+" ;
+                        untitled-ontology-5:poids "75.5"^^xsd:float ;
+                        untitled-ontology-5:taille "1.78"^^xsd:float ;
+                        untitled-ontology-5:allergies "Arachides, Pollen" ;
+                        untitled-ontology-5:antecedentsMedicaux "Asthme léger dans l'enfance" ;
+                        untitled-ontology-5:traitementEnCours "Paracétamol 500mg" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Fatma
+untitled-ontology-5:Fatma rdf:type owl:NamedIndividual ,
+                                   untitled-ontology-5:Adulte ,
+                                   untitled-ontology-5:Patient ;
+                          untitled-ontology-5:présente untitled-ontology-5:Essoufflement ,
+                                                        untitled-ontology-5:Toux ;
+                          untitled-ontology-5:souffreDe untitled-ontology-5:Asthme ;
+                          untitled-ontology-5:idPatient "PAT-002" ;
+                          untitled-ontology-5:aNom "Fatma" ;
+                          untitled-ontology-5:aSexe "Femme" ;
+                          untitled-ontology-5:âgePatient "42"^^xsd:integer ;
+                          untitled-ontology-5:dateNaissance "1982-11-20"^^xsd:date ;
+                          untitled-ontology-5:adressePatient "28 Avenue des Champs, 69003 Lyon" ;
+                          untitled-ontology-5:telephonePatient "+33 6 23 45 67 89" ;
+                          untitled-ontology-5:emailPatient "fatma.patient@email.fr" ;
+                          untitled-ontology-5:numeroSecuriteSociale "2 82 11 69 003 234 56" ;
+                          untitled-ontology-5:groupeSanguin "A+" ;
+                          untitled-ontology-5:poids "68.0"^^xsd:float ;
+                          untitled-ontology-5:taille "1.65"^^xsd:float ;
+                          untitled-ontology-5:allergies "Pénicilline, Poussière" ;
+                          untitled-ontology-5:antecedentsMedicaux "Asthme chronique depuis 15 ans" ;
+                          untitled-ontology-5:traitementEnCours "Ventoline inhalateur" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Ahmed
+untitled-ontology-5:Ahmed rdf:type owl:NamedIndividual ,
+                                   untitled-ontology-5:Adulte ,
+                                   untitled-ontology-5:Patient ;
+                          untitled-ontology-5:présente untitled-ontology-5:Fatigue ;
+                          untitled-ontology-5:souffreDe untitled-ontology-5:Diabète ;
+                          untitled-ontology-5:idPatient "PAT-003" ;
+                          untitled-ontology-5:aNom "Ahmed" ;
+                          untitled-ontology-5:aSexe "Homme" ;
+                          untitled-ontology-5:âgePatient "58"^^xsd:integer ;
+                          untitled-ontology-5:dateNaissance "1966-03-10"^^xsd:date ;
+                          untitled-ontology-5:adressePatient "45 Boulevard Victor Hugo, 31000 Toulouse" ;
+                          untitled-ontology-5:telephonePatient "+33 6 34 56 78 90" ;
+                          untitled-ontology-5:emailPatient "ahmed.patient@email.fr" ;
+                          untitled-ontology-5:numeroSecuriteSociale "1 66 03 31 000 345 67" ;
+                          untitled-ontology-5:groupeSanguin "B+" ;
+                          untitled-ontology-5:poids "85.3"^^xsd:float ;
+                          untitled-ontology-5:taille "1.72"^^xsd:float ;
+                          untitled-ontology-5:allergies "Aucune allergie connue" ;
+                          untitled-ontology-5:antecedentsMedicaux "Diabète de type 2, Hypertension" ;
+                          untitled-ontology-5:traitementEnCours "Metformine 850mg" .
+
+
+###  ============================================
+###  NOUVEAUX ORGANES
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Coeur
+untitled-ontology-5:Coeur rdf:type owl:NamedIndividual ,
+                                untitled-ontology-5:Organe ;
+                       untitled-ontology-5:affectéPar untitled-ontology-5:Hypertension ;
+                       untitled-ontology-5:idOrgane "ORG001" ;
+                       untitled-ontology-5:nomOrgane "Cœur" ;
+                       untitled-ontology-5:système "Cardiovasculaire" ;
+                       untitled-ontology-5:fonction "Pomper le sang dans tout le corps" ;
+                       untitled-ontology-5:localisation "Thorax, légèrement à gauche du sternum" ;
+                       untitled-ontology-5:tailleApproximative "12 cm de longueur" ;
+                       untitled-ontology-5:poidsOrgane 300.0 ;
+                       untitled-ontology-5:vascularisation "Artères coronaires, veines cardiaques" ;
+                       untitled-ontology-5:innervation "Nerf vague, nerf phrénique" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Poumons
+untitled-ontology-5:Poumons rdf:type owl:NamedIndividual ,
+                                   untitled-ontology-5:Organe ;
+                          untitled-ontology-5:affectéPar untitled-ontology-5:Asthme ,
+                                                   untitled-ontology-5:COVID19 ;
+                          untitled-ontology-5:idOrgane "ORG002" ;
+                          untitled-ontology-5:nomOrgane "Poumons" ;
+                          untitled-ontology-5:système "Respiratoire" ;
+                          untitled-ontology-5:fonction "Échanges gazeux, oxygénation du sang" ;
+                          untitled-ontology-5:localisation "Thorax, de part et d'autre du cœur" ;
+                          untitled-ontology-5:tailleApproximative "25 cm de hauteur" ;
+                          untitled-ontology-5:poidsOrgane 1250.0 ;
+                          untitled-ontology-5:vascularisation "Artères pulmonaires, veines pulmonaires" ;
+                          untitled-ontology-5:innervation "Nerf phrénique, plexus pulmonaire" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Foie
+untitled-ontology-5:Foie rdf:type owl:NamedIndividual ,
+                                untitled-ontology-5:Organe ;
+                       untitled-ontology-5:idOrgane "ORG003" ;
+                       untitled-ontology-5:nomOrgane "Foie" ;
+                       untitled-ontology-5:système "Digestif" ;
+                       untitled-ontology-5:fonction "Détoxification, production de bile, métabolisme" ;
+                       untitled-ontology-5:localisation "Hypochondre droit, sous le diaphragme" ;
+                       untitled-ontology-5:tailleApproximative "15 cm de largeur" ;
+                       untitled-ontology-5:poidsOrgane 1500.0 ;
+                       untitled-ontology-5:vascularisation "Artère hépatique, veine porte" ;
+                       untitled-ontology-5:innervation "Nerf vague, plexus hépatique" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Cerveau
+untitled-ontology-5:Cerveau rdf:type owl:NamedIndividual ,
+                                   untitled-ontology-5:Organe ;
+                          untitled-ontology-5:idOrgane "ORG004" ;
+                          untitled-ontology-5:nomOrgane "Cerveau" ;
+                          untitled-ontology-5:système "Nerveux" ;
+                          untitled-ontology-5:fonction "Contrôle des fonctions corporelles, pensée, mémoire" ;
+                          untitled-ontology-5:localisation "Boîte crânienne" ;
+                          untitled-ontology-5:tailleApproximative "15 cm de longueur" ;
+                          untitled-ontology-5:poidsOrgane 1400.0 ;
+                          untitled-ontology-5:vascularisation "Artères carotides, artères vertébrales" ;
+                          untitled-ontology-5:innervation "Nerfs crâniens, système nerveux central" .
+
+
+###  ============================================
+###  NOUVEAUX EFFETS SECONDAIRES
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Somnolence
+untitled-ontology-5:Somnolence rdf:type owl:NamedIndividual ,
+                                      untitled-ontology-5:EffetSecondaire ;
+                             untitled-ontology-5:causéPar untitled-ontology-5:Paracétamol ;
+                             untitled-ontology-5:affectePatient untitled-ontology-5:Ali ;
+                             untitled-ontology-5:idEffetSecondaire "ES001" ;
+                             untitled-ontology-5:nomEffet "Somnolence" ;
+                             untitled-ontology-5:description "Fatigue excessive et envie de dormir" ;
+                             untitled-ontology-5:gravitéEffet "Mineure" ;
+                             untitled-ontology-5:fréquence "Fréquent" ;
+                             untitled-ontology-5:délaiApparition 2 ;
+                             untitled-ontology-5:duréeTypique 4 ;
+                             untitled-ontology-5:réversible "true"^^xsd:boolean ;
+                             untitled-ontology-5:nécessiteArrêtTraitement "false"^^xsd:boolean ;
+                             untitled-ontology-5:symptomesAssociés "Fatigue, baisse de concentration" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#NauséesMédicament
+untitled-ontology-5:NauséesMédicament rdf:type owl:NamedIndividual ,
+                                             untitled-ontology-5:EffetSecondaire ;
+                                    untitled-ontology-5:causéPar untitled-ontology-5:Amoxicilline ;
+                                    untitled-ontology-5:affectePatient untitled-ontology-5:Fatma ;
+                                    untitled-ontology-5:idEffetSecondaire "ES002" ;
+                                    untitled-ontology-5:nomEffet "Nausées médicamenteuses" ;
+                                    untitled-ontology-5:description "Sensation de nausée après prise du médicament" ;
+                                    untitled-ontology-5:gravitéEffet "Modérée" ;
+                                    untitled-ontology-5:fréquence "Occasionnel" ;
+                                    untitled-ontology-5:délaiApparition 1 ;
+                                    untitled-ontology-5:duréeTypique 2 ;
+                                    untitled-ontology-5:réversible "true"^^xsd:boolean ;
+                                    untitled-ontology-5:nécessiteArrêtTraitement "false"^^xsd:boolean ;
+                                    untitled-ontology-5:symptomesAssociés "Vomissements, perte d'appétit" .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Hypoglycémie
+untitled-ontology-5:Hypoglycémie rdf:type owl:NamedIndividual ,
+                                        untitled-ontology-5:EffetSecondaire ;
+                               untitled-ontology-5:causéPar untitled-ontology-5:Insuline ;
+                               untitled-ontology-5:affectePatient untitled-ontology-5:Ahmed ;
+                               untitled-ontology-5:peutConduireA untitled-ontology-5:Diabète ;
+                               untitled-ontology-5:idEffetSecondaire "ES003" ;
+                               untitled-ontology-5:nomEffet "Hypoglycémie" ;
+                               untitled-ontology-5:description "Baisse dangereuse du taux de sucre dans le sang" ;
+                               untitled-ontology-5:gravitéEffet "Sévère" ;
+                               untitled-ontology-5:fréquence "Rare" ;
+                               untitled-ontology-5:délaiApparition 4 ;
+                               untitled-ontology-5:duréeTypique 24 ;
+                               untitled-ontology-5:réversible "true"^^xsd:boolean ;
+                               untitled-ontology-5:nécessiteArrêtTraitement "true"^^xsd:boolean ;
+                               untitled-ontology-5:symptomesAssociés "Vertiges, sueurs froides, perte de connaissance" .
+
+
+###  ============================================
+###  SYSTÈMES ORGANIQUES
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#SystèmeCardiovasculaire
+untitled-ontology-5:SystèmeCardiovasculaire rdf:type owl:NamedIndividual ,
+                                                   untitled-ontology-5:Système .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#SystèmeRespiratoire
+untitled-ontology-5:SystèmeRespiratoire rdf:type owl:NamedIndividual ,
+                                                untitled-ontology-5:Système .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#SystèmeDigestif
+untitled-ontology-5:SystèmeDigestif rdf:type owl:NamedIndividual ,
+                                            untitled-ontology-5:Système .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#SystèmeNerveux
+untitled-ontology-5:SystèmeNerveux rdf:type owl:NamedIndividual ,
+                                           untitled-ontology-5:Système .
+
+
+###  ============================================
+###  EXAMENS MÉDICAUX
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Électrocardiogramme
+untitled-ontology-5:Électrocardiogramme rdf:type owl:NamedIndividual ,
+                                                untitled-ontology-5:ExamenMedical .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#RadiographiePulmonaire
+untitled-ontology-5:RadiographiePulmonaire rdf:type owl:NamedIndividual ,
+                                                   untitled-ontology-5:ExamenMedical .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#BilanHépatique
+untitled-ontology-5:BilanHépatique rdf:type owl:NamedIndividual ,
+                                           untitled-ontology-5:ExamenMedical .
+
+
+###  ============================================
+###  PROFESSIONNELS DE SANTÉ
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#CardiologueClinique
+untitled-ontology-5:CardiologueClinique rdf:type owl:NamedIndividual ,
+                                                untitled-ontology-5:ProfessionnelSanté .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Pneumologue
+untitled-ontology-5:Pneumologue rdf:type owl:NamedIndividual ,
+                                        untitled-ontology-5:ProfessionnelSanté .
+
+
+###  ============================================
+###  MÉDECINS
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#DrDupont
+untitled-ontology-5:DrDupont rdf:type owl:NamedIndividual ,
+                                     untitled-ontology-5:Médecin ,
+                                     untitled-ontology-5:Généraliste ;
+                            untitled-ontology-5:soigne untitled-ontology-5:Ali ,
+                                                        untitled-ontology-5:Fatma ;
+                            untitled-ontology-5:diagnostique untitled-ontology-5:Grippe ;
+                            untitled-ontology-5:prescrit untitled-ontology-5:Paracétamol ;
+                            untitled-ontology-5:idMedecin "MED001" ;
+                            untitled-ontology-5:nomMedecin "Dupont" ;
+                            untitled-ontology-5:prenomMedecin "Jean" ;
+                            untitled-ontology-5:spécialité "Médecin généraliste" ;
+                            untitled-ontology-5:numeroLicence "LIC123456" ;
+                            untitled-ontology-5:numeroOrdre "ORD789012" ;
+                            untitled-ontology-5:annéesExpérience 15 ;
+                            untitled-ontology-5:diplome "Doctorat en Médecine Générale" ;
+                            untitled-ontology-5:universitéDiplome "Université Paris Descartes" ;
+                            untitled-ontology-5:telephoneMedecin "+33 1 23 45 67 89" ;
+                            untitled-ontology-5:emailMedecin "dr.dupont@medecine.fr" ;
+                            untitled-ontology-5:horairesConsultation "Lun-Ven 9h-18h" ;
+                            untitled-ontology-5:tarifConsultation 25.0 ;
+                            untitled-ontology-5:conventionné "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#DrMartin
+untitled-ontology-5:DrMartin rdf:type owl:NamedIndividual ,
+                                     untitled-ontology-5:Médecin ,
+                                     untitled-ontology-5:Cardiologue ;
+                            untitled-ontology-5:soigne untitled-ontology-5:Ahmed ;
+                            untitled-ontology-5:diagnostique untitled-ontology-5:Hypertension ;
+                            untitled-ontology-5:ordonneExamen untitled-ontology-5:Électrocardiogramme ;
+                            untitled-ontology-5:idMedecin "MED002" ;
+                            untitled-ontology-5:nomMedecin "Martin" ;
+                            untitled-ontology-5:prenomMedecin "Sophie" ;
+                            untitled-ontology-5:spécialité "Cardiologue" ;
+                            untitled-ontology-5:numeroLicence "LIC234567" ;
+                            untitled-ontology-5:numeroOrdre "ORD890123" ;
+                            untitled-ontology-5:annéesExpérience 20 ;
+                            untitled-ontology-5:diplome "Doctorat en Cardiologie" ;
+                            untitled-ontology-5:universitéDiplome "Université Lyon 1" ;
+                            untitled-ontology-5:telephoneMedecin "+33 4 56 78 90 12" ;
+                            untitled-ontology-5:emailMedecin "dr.martin@cardio.fr" ;
+                            untitled-ontology-5:horairesConsultation "Lun-Jeu 10h-17h" ;
+                            untitled-ontology-5:tarifConsultation 60.0 ;
+                            untitled-ontology-5:conventionné "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#DrBernard
+untitled-ontology-5:DrBernard rdf:type owl:NamedIndividual ,
+                                      untitled-ontology-5:Médecin ;
+                             untitled-ontology-5:soigne untitled-ontology-5:Fatma ;
+                             untitled-ontology-5:diagnostique untitled-ontology-5:Asthme ;
+                             untitled-ontology-5:prescrit untitled-ontology-5:Ventoline ;
+                             untitled-ontology-5:ordonneExamen untitled-ontology-5:RadiographiePulmonaire ;
+                             untitled-ontology-5:idMedecin "MED003" ;
+                             untitled-ontology-5:nomMedecin "Bernard" ;
+                             untitled-ontology-5:prenomMedecin "Marc" ;
+                             untitled-ontology-5:spécialité "Pneumologue" ;
+                             untitled-ontology-5:numeroLicence "LIC345678" ;
+                             untitled-ontology-5:numeroOrdre "ORD901234" ;
+                             untitled-ontology-5:annéesExpérience 12 ;
+                             untitled-ontology-5:diplome "Doctorat en Pneumologie" ;
+                             untitled-ontology-5:universitéDiplome "Université Bordeaux" ;
+                             untitled-ontology-5:telephoneMedecin "+33 5 67 89 01 23" ;
+                             untitled-ontology-5:emailMedecin "dr.bernard@pneumo.fr" ;
+                             untitled-ontology-5:horairesConsultation "Mar-Sam 8h-16h" ;
+                             untitled-ontology-5:tarifConsultation 55.0 ;
+                             untitled-ontology-5:conventionné "false"^^xsd:boolean .
+
+
+###  ============================================
+###  CONSULTATIONS
+###  ============================================
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Consultation001
+untitled-ontology-5:Consultation001 rdf:type owl:NamedIndividual ,
+                                            untitled-ontology-5:Consultation ;
+                                   untitled-ontology-5:effectuéePar untitled-ontology-5:Dr_Karim ;
+                                   untitled-ontology-5:concernePatient untitled-ontology-5:Ali ;
+                                   untitled-ontology-5:diagnostiqueMaladie untitled-ontology-5:Grippe ;
+                                   untitled-ontology-5:identifieSymptome untitled-ontology-5:Fièvre ,
+                                                                          untitled-ontology-5:MauxDeTête ;
+                                   untitled-ontology-5:aboutitTraitement untitled-ontology-5:Paracétamol ;
+                                   untitled-ontology-5:idConsultation "CONS-001" ;
+                                   untitled-ontology-5:dateConsultation "2025-01-15"^^xsd:date ;
+                                   untitled-ontology-5:heureDebut "09:30:00"^^xsd:time ;
+                                   untitled-ontology-5:heureFin "10:00:00"^^xsd:time ;
+                                   untitled-ontology-5:dureeMinutes "30"^^xsd:int ;
+                                   untitled-ontology-5:motifConsultation "Fièvre et maux de tête depuis 2 jours" ;
+                                   untitled-ontology-5:diagnosticPosé "Grippe saisonnière" ;
+                                   untitled-ontology-5:notesMedicales "Patient présente symptômes grippaux typiques. Température 38.5°C" ;
+                                   untitled-ontology-5:examenClinique "Auscultation pulmonaire normale, gorge légèrement rouge" ;
+                                   untitled-ontology-5:prixConsultation "30.0"^^xsd:float ;
+                                   untitled-ontology-5:urgence "false"^^xsd:boolean ;
+                                   untitled-ontology-5:typeConsultation "Première visite" ;
+                                   untitled-ontology-5:ordonnanceEmise "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Consultation002
+untitled-ontology-5:Consultation002 rdf:type owl:NamedIndividual ,
+                                            untitled-ontology-5:Consultation ;
+                                   untitled-ontology-5:effectuéePar untitled-ontology-5:Dr_Benali ;
+                                   untitled-ontology-5:concernePatient untitled-ontology-5:Ahmed ;
+                                   untitled-ontology-5:diagnostiqueMaladie untitled-ontology-5:Diabète ;
+                                   untitled-ontology-5:identifieSymptome untitled-ontology-5:Fatigue ;
+                                   untitled-ontology-5:aboutitTraitement untitled-ontology-5:Metformine ;
+                                   untitled-ontology-5:idConsultation "CONS-002" ;
+                                   untitled-ontology-5:dateConsultation "2025-01-20"^^xsd:date ;
+                                   untitled-ontology-5:heureDebut "14:00:00"^^xsd:time ;
+                                   untitled-ontology-5:heureFin "14:45:00"^^xsd:time ;
+                                   untitled-ontology-5:dureeMinutes "45"^^xsd:int ;
+                                   untitled-ontology-5:motifConsultation "Suivi diabète, fatigue persistante" ;
+                                   untitled-ontology-5:diagnosticPosé "Diabète type 2 confirmé" ;
+                                   untitled-ontology-5:notesMedicales "Glycémie à jeun 1.45 g/L. HbA1c 7.2%. Nécessite ajustement traitement" ;
+                                   untitled-ontology-5:examenClinique "Examen clinique complet, bilan sanguin prescrit" ;
+                                   untitled-ontology-5:prixConsultation "50.0"^^xsd:float ;
+                                   untitled-ontology-5:urgence "false"^^xsd:boolean ;
+                                   untitled-ontology-5:typeConsultation "Suivi" ;
+                                   untitled-ontology-5:ordonnanceEmise "true"^^xsd:boolean .
+
+
+###  http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#Consultation003
+untitled-ontology-5:Consultation003 rdf:type owl:NamedIndividual ,
+                                            untitled-ontology-5:Consultation ;
+                                   untitled-ontology-5:effectuéePar untitled-ontology-5:DrMartin ;
+                                   untitled-ontology-5:concernePatient untitled-ontology-5:Fatma ;
+                                   untitled-ontology-5:diagnostiqueMaladie untitled-ontology-5:Asthme ;
+                                   untitled-ontology-5:identifieSymptome untitled-ontology-5:Essoufflement ,
+                                                                          untitled-ontology-5:Toux ;
+                                   untitled-ontology-5:aboutitTraitement untitled-ontology-5:Paracétamol ;
+                                   untitled-ontology-5:idConsultation "CONS-003" ;
+                                   untitled-ontology-5:dateConsultation "2025-01-22"^^xsd:date ;
+                                   untitled-ontology-5:heureDebut "11:15:00"^^xsd:time ;
+                                   untitled-ontology-5:heureFin "12:00:00"^^xsd:time ;
+                                   untitled-ontology-5:dureeMinutes "45"^^xsd:int ;
+                                   untitled-ontology-5:motifConsultation "Crise d'asthme aiguë" ;
+                                   untitled-ontology-5:diagnosticPosé "Asthme avec exacerbation" ;
+                                   untitled-ontology-5:notesMedicales "Crise d'asthme modérée. Saturation O2 94%. Traitement bronchodilatateur prescrit" ;
+                                   untitled-ontology-5:examenClinique "Auscultation: sibilants bilatéraux. Radiographie pulmonaire prescrite" ;
+                                   untitled-ontology-5:prixConsultation "60.0"^^xsd:float ;
+                                   untitled-ontology-5:urgence "true"^^xsd:boolean ;
+                                   untitled-ontology-5:typeConsultation "Urgence" ;
+                                   untitled-ontology-5:ordonnanceEmise "true"^^xsd:boolean .
+>>>>>>> Stashed changes
 
 
 ###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
