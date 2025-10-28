@@ -3,20 +3,41 @@
   <div class="nav-container">
     <div class="nav-brand">
       <a routerLink="/" class="brand-link">
-        <span class="brand-text">Web Sémantique Medical</span>
+        <span class="brand-icon">🏥</span>
+        <span class="brand-text">Système Médical Sémantique</span>
       </a>
     </div>
 
     <div class="nav-links">
-      <a routerLink="/questionPatient" class="nav-link" routerLinkActive="active">Recherche Patients</a>
-      <a routerLink="/patients" class="nav-link" routerLinkActive="active">Liste des Patients</a>
-        <a routerLink="/admin" class="nav-link" routerLinkActive="active">Administration</a>
-      <a routerLink="/statistiques" class="nav-link" routerLinkActive="active">Tableau de Bord</a>
+      <a routerLink="/medicaments" class="nav-link" routerLinkActive="active">
+        💊 Médicaments
+      </a>
+      <a routerLink="/symptomes" class="nav-link" routerLinkActive="active">
+        🩺 Symptômes
+      </a>
+      <a routerLink="/questionPatient" class="nav-link" routerLinkActive="active">
+        👤 Patients
+      </a>
+      <a routerLink="/medecins" class="nav-link" routerLinkActive="active">
+        👨‍⚕️ Médecins
+      </a>
+      <a routerLink="/consultation-query" class="nav-link" routerLinkActive="active">
+        📋 Consultations
+      </a>
+      <a routerLink="/organe-query" class="nav-link" routerLinkActive="active">
+        🫀 Organes
+      </a>
+      <a routerLink="/effet-secondaire-query" class="nav-link" routerLinkActive="active">
+        ⚠️ Effets Secondaires
+      </a>
+      <a routerLink="/admin" class="nav-link" routerLinkActive="active">
+        ⚙️ Admin
+      </a>
     </div>
   </div>
 </nav>
 
-<!-- C’est ici que les pages s’afficheront -->
+<!-- C'est ici que les pages s'afficheront -->
 <main class="page-content">
   <router-outlet></router-outlet>
 </main>

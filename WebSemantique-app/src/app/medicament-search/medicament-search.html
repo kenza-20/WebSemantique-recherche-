@@ -1,0 +1,131 @@
+<div class="medicament-search-container">
+  <div class="header">
+    <h1>💊 Recherche de Médicaments</h1>
+    <p class="subtitle">Recherche sémantique intelligente dans l'ontologie médicale</p>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="search-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        [(ngModel)]="searchQuery" 
+        (keyup.enter)="onSearch()"
+        placeholder="Ex: Quel est le dosage du Paracétamol? Quels médicaments traitent la Grippe?"
+        class="search-input"
+      />
+      <button (click)="onSearch()" [disabled]="loading || !searchQuery.trim()" class="btn-search">
+        <span *ngIf="!loading">🔍 Rechercher</span>
+        <span *ngIf="loading">⏳ Recherche...</span>
+      </button>
+      <button (click)="resetSearch()" class="btn-reset" *ngIf="searchResults || error">
+        ❌ Réinitialiser
+      </button>
+    </div>
+
+    <!-- Exemples de questions -->
+    <div class="examples">
+      <p><strong>Exemples de questions:</strong></p>
+      <button (click)="searchQuery = 'Quel est le dosage du Paracétamol?'; onSearch()" class="example-btn">
+        Quel est le dosage du Paracétamol?
+      </button>
+      <button (click)="searchQuery = 'Quels médicaments traitent la Grippe?'; onSearch()" class="example-btn">
+        Quels médicaments traitent la Grippe?
+      </button>
+      <button (click)="searchQuery = 'Liste tous les médicaments'; onSearch()" class="example-btn">
+        Liste tous les médicaments
+      </button>
+    </div>
+  </div>
+
+  <!-- Erreur -->
+  <div *ngIf="error" class="error-box">
+    <strong>❌ Erreur:</strong> {{ error }}
+  </div>
+
+  <!-- Résultats de recherche -->
+  <div *ngIf="searchResults && !error" class="results-section">
+    <div class="results-header">
+      <h2>📊 Résultats de la recherche</h2>
+      <span class="badge">{{ searchResults.total_results }} résultat(s)</span>
+    </div>
+
+    <div class="results-info">
+      <p><strong>Question:</strong> {{ searchResults.question }}</p>
+      <p><strong>Type détecté:</strong> 
+        <span class="badge-type">{{ searchResults.entity_type }}</span>
+      </p>
+      <p *ngIf="searchResults.entities?.length > 0">
+        <strong>Entités:</strong> {{ searchResults.entities.join(', ') }}
+      </p>
+    </div>
+
+    <!-- Affichage des résultats -->
+    <div class="results-grid">
+      <div *ngFor="let resultSet of searchResults.results" class="result-card">
+        <h3 *ngIf="resultSet.entity">{{ resultSet.entity }}</h3>
+        
+        <div *ngIf="resultSet.count === 0" class="no-results">
+          Aucun résultat trouvé
+        </div>
+
+        <div *ngIf="resultSet.count > 0" class="result-items">
+          <div *ngFor="let item of resultSet.results" class="result-item">
+            <div *ngFor="let key of objectKeys(item)" class="result-field">
+              <span class="field-label">{{ key }}:</span>
+              <span class="field-value">{{ item[key] }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des médicaments disponibles -->
+  <div class="medicaments-list-section">
+    <div class="section-header">
+      <h2>📋 Médicaments disponibles</h2>
+      <button (click)="loadMedicamentsList()" class="btn-refresh" [disabled]="loadingList">
+        🔄 Actualiser
+      </button>
+    </div>
+
+    <div *ngIf="loadingList" class="loading">Chargement...</div>
+
+    <div *ngIf="!loadingList && medicaments.length > 0" class="medicaments-grid">
+      <div 
+        *ngFor="let med of medicaments" 
+        class="medicament-card"
+        (click)="selectMedicament(med.medicament)"
+      >
+        <div class="card-icon">💊</div>
+        <div class="card-name">{{ med.nom }}</div>
+        <button class="btn-details">Voir détails</button>
+      </div>
+    </div>
+
+    <div *ngIf="!loadingList && medicaments.length === 0" class="no-data">
+      Aucun médicament trouvé dans l'ontologie
+    </div>
+  </div>
+
+  <!-- Détails du médicament sélectionné -->
+  <div *ngIf="selectedMedicament" class="details-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>💊 {{ selectedMedicament.medicament }}</h2>
+        <button (click)="selectedMedicament = null" class="btn-close">✖</button>
+      </div>
+
+      <div *ngIf="loadingDetails" class="loading">Chargement des détails...</div>
+
+      <div *ngIf="!loadingDetails && selectedMedicament.details" class="details-content">
+        <div *ngFor="let detail of selectedMedicament.details" class="detail-item">
+          <div *ngFor="let key of objectKeys(detail)" class="detail-field">
+            <strong>{{ key }}:</strong> {{ detail[key] }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
