@@ -1,5 +1,15 @@
 <div class="admin-container">
-  <h2>Administration</h2>
+  <div class="header-section">
+    <div class="header-content">
+      <div class="icon-container">
+        <svg class="admin-icon" viewBox="0 0 24 24" width="28" height="28">
+          <path fill="currentColor" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12,10.5A1.5,1.5 0 0,1 13.5,12A1.5,1.5 0 0,1 12,13.5A1.5,1.5 0 0,1 10.5,12A1.5,1.5 0 0,1 12,10.5M7.5,10.5A1.5,1.5 0 0,1 9,12A1.5,1.5 0 0,1 7.5,13.5A1.5,1.5 0 0,1 6,12A1.5,1.5 0 0,1 7.5,10.5M16.5,10.5A1.5,1.5 0 0,1 18,12A1.5,1.5 0 0,1 16.5,13.5A1.5,1.5 0 0,1 15,12A1.5,1.5 0 0,1 16.5,10.5Z"/>
+        </svg>
+      </div>
+      <h1 class="title">Administration du système</h1>
+      <p class="subtitle">Gérez les maladies, traitements et surveillez l'état du système</p>
+    </div>
+  </div>
 
   <!-- Notifications / toasts -->
   <div class="toast-wrapper">
@@ -8,187 +18,197 @@
     </div>
   </div>
 
-  <div class="health-row">
-    <strong>Fuseki:</strong>
-    <span *ngIf="health && health.status === 'ok'" class="health-ok">OK — {{ health.triples !== undefined ? health.triples + ' triplets' : '' }}</span>
-    <span *ngIf="health && health.status !== 'ok'" class="health-err">Unavailable</span>
-    <button (click)="checkHealth()" class="btn-small">Rafraîchir</button>
+  <div class="health-card">
+    <div class="card-header">
+      <h3 class="card-title">État du système</h3>
+    </div>
+    <div class="health-content">
+      <div class="health-row">
+        <strong>Fuseki:</strong>
+        <span *ngIf="health && health.status === 'ok'" class="health-ok">
+          <span class="status-indicator"></span>
+          OK — {{ health.triples !== undefined ? health.triples + ' triplets' : '' }}
+        </span>
+        <span *ngIf="health && health.status !== 'ok'" class="health-err">
+          <span class="status-indicator error"></span>
+          Indisponible
+        </span>
+        <button (click)="checkHealth()" class="btn-secondary">Rafraîchir</button>
+      </div>
+    </div>
   </div>
 
   <div class="manage-grid">
-    <section class="manage-box">
-      <h3>Maladies</h3>
-      <form [formGroup]="maladieForm" class="create-row" (ngSubmit)="createMaladie()">
-        <input formControlName="name" placeholder="Nom (ex: Covid19) - pas d'espaces" />
-        <input formControlName="gravite" placeholder="Gravité (ex: faible|moyenne|élevée)" />
-        <button class="btn" type="submit" [disabled]="maladieForm.invalid">Créer</button>
-      </form>
-      <div class="field-error" *ngIf="maladieForm.get('name')?.invalid && (maladieForm.get('name')?.touched || maladieForm.get('name')?.dirty)">
-        Le nom est requis et ne doit pas contenir d'espaces.
+    <section class="manage-card">
+      <div class="card-header">
+        <h3 class="card-title">Gestion des maladies</h3>
       </div>
-
-      <ul class="item-list">
-        <li *ngFor="let m of maladies">
-          <strong>{{ m.name }}</strong>
-          <span class="muted">{{ m['gravitéMaladie'] }}</span>
-          <button (click)="requestDelete('maladie', m.name)">Supprimer</button>
-          <button (click)="describeMaladie(m.name)">Décrire</button>
-          <div class="description" *ngIf="descriptions[m.name] !== undefined">
-            <em *ngIf="descriptions[m.name] === null">Génération en cours…</em>
-            <span *ngIf="descriptions[m.name] !== null">{{ descriptions[m.name] }}</span>
+      <div class="card-content">
+        <form [formGroup]="maladieForm" class="create-form" (ngSubmit)="createMaladie()">
+          <div class="form-row">
+            <div class="input-group">
+              <input formControlName="name" placeholder="Nom (ex: Covid19) - pas d'espaces" class="form-input" />
+              <div class="input-decoration"></div>
+            </div>
+            <div class="input-group">
+              <input formControlName="gravite" placeholder="Gravité (ex: faible|moyenne|élevée)" class="form-input" />
+              <div class="input-decoration"></div>
+            </div>
+            <button class="btn-primary" type="submit" [disabled]="maladieForm.invalid">Créer</button>
           </div>
-        </li>
-      </ul>
-    </section>
-
-
-<section class="manage-box">
-      <h3>Recherche sémantique (Environnements)</h3>
-      <div class="semantic-row">
-        <input [(ngModel)]="envSemanticQuestion" placeholder='Ex: Quels sont les impacts pour "Eau" ?' />
-        <button class="btn" (click)="askEnvironnement()" [disabled]="envSemanticLoading">Rechercher</button>
-        <button class="btn ghost" (click)="clearEnvSemantic()">Effacer</button>
-      </div>
-      <div *ngIf="envSemanticLoading" class="muted">Recherche en cours…</div>
-
-      <div *ngIf="envSemanticSparql" class="sparql-box">
-        <h4>Requête SPARQL générée</h4>
-        <pre>{{ envSemanticSparql }}</pre>
-      </div>
-
-      <div *ngIf="envSemanticResponse" class="results-box">
-        <h4>Résultats</h4>
-        <div *ngIf="envSemanticResponse.answer">
-          <p><strong>Réponse:</strong> {{ envSemanticResponse.answer }}</p>
-          <h5>Détails bruts</h5>
-          <pre>{{ envSemanticResponse.raw | json }}</pre>
+        </form>
+        <div class="field-error" *ngIf="maladieForm.get('name')?.invalid && (maladieForm.get('name')?.touched || maladieForm.get('name')?.dirty)">
+          Le nom est requis et ne doit pas contenir d'espaces.
         </div>
-        <div *ngIf="!(envSemanticResponse.answer)">
-          <div *ngIf="envSemanticResponse.results && envSemanticResponse.results.bindings">
-            <table class="result-table">
-              <thead>
-                <tr>
-                  <th *ngFor="let v of (envSemanticResponse.head?.vars || [])">{{ v }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let row of envSemanticResponse.results.bindings">
-                  <td *ngFor="let v of (envSemanticResponse.head?.vars || [])">{{ row[v]?.value }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div *ngIf="!(envSemanticResponse.results && envSemanticResponse.results.bindings)">
-            <pre>{{ envSemanticResponse | json }}</pre>
+
+        <div class="items-container">
+          <div *ngFor="let m of maladies" class="item-card">
+            <div class="item-header">
+              <strong class="item-name">{{ m.name }}</strong>
+              <span class="item-label">{{ m['gravitéMaladie'] }}</span>
+            </div>
+            <div class="item-actions">
+              <button class="btn-secondary" (click)="requestDelete('maladie', m.name)">Supprimer</button>
+              <button class="btn-secondary" (click)="describeMaladie(m.name)">Décrire</button>
+            </div>
+            <div class="description" *ngIf="descriptions[m.name] !== undefined">
+              <em *ngIf="descriptions[m.name] === null">Génération en cours…</em>
+              <span *ngIf="descriptions[m.name] !== null">{{ descriptions[m.name] }}</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="manage-box">
-      <h3>Traitements</h3>
-
-    <!-- Recherche sémantique dédiée aux Environnements -->
-    
-      <form [formGroup]="traitementForm" class="create-row" (ngSubmit)="createTraitement()">
-        <input formControlName="name" placeholder="Nom (ex: Insuline) - pas d'espaces" />
-        <input formControlName="label" placeholder="Label (aNomT) - affichage" />
-        <button class="btn" type="submit" [disabled]="traitementForm.invalid">Créer</button>
-      </form>
-      <div class="field-error" *ngIf="traitementForm.get('name')?.invalid && (traitementForm.get('name')?.touched || traitementForm.get('name')?.dirty)">
-        Le nom est requis et ne doit pas contenir d'espaces.
+    <section class="manage-card">
+      <div class="card-header">
+        <h3 class="card-title">Gestion des traitements</h3>
       </div>
+      <div class="card-content">
+        <div class="search-section">
+          <h4 class="search-title">Recherche de traitements</h4>
+          <p class="search-subtitle">Interrogez vos traitements en langage naturel et obtenez les détails précis</p>
+          
+          <form (submit)="onSubmitTraitement($event)" class="search-form">
+            <div class="input-container">
+              <div class="input-wrapper">
+                <input
+                  type="text"
+                  [value]="treatmentQuestion"
+                  (input)="treatmentQuestion = $any($event.target).value"
+                  placeholder="Exemple: Quel est le dosage et la durée de l'Antihypertenseur ?"
+                  [disabled]="loadingTreatment"
+                  class="search-input"
+                  aria-label="Question sur les traitements"
+                />
+                <div class="input-decoration"></div>
+              </div>
+              <button 
+                type="submit" 
+                [disabled]="!treatmentQuestion.trim() || loadingTreatment" 
+                class="submit-btn"
+                [class.loading]="loadingTreatment"
+                aria-label="Envoyer la requête"
+              >
+                <span class="btn-content">
+                  <span class="btn-text" *ngIf="!loadingTreatment">Rechercher</span>
+                  <span class="btn-text" *ngIf="loadingTreatment">
+                    <span class="spinner"></span>
+                    Analyse en cours...
+                  </span>
+                </span>
+                <svg class="btn-icon" *ngIf="!loadingTreatment" viewBox="0 0 24 24" width="20" height="20">
+                  <path fill="currentColor" d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"/>
+                </svg>
+              </button>
+            </div>
+          </form>
 
-      <ul class="item-list">
-        <li *ngFor="let t of traitements">
-          <strong>{{ t.name }}</strong>
-          <span class="muted">{{ t.aNomT }}</span>
-          <button (click)="requestDelete('traitement', t.name)">Supprimer</button>
-        </li>
-      </ul>
-    </section>
-    
-    <section class="manage-box">
-      <h3>Impacts Environnementaux</h3>
-      <form [formGroup]="impactForm" class="create-row" (ngSubmit)="createImpact()">
-        <div class="name-suggest-row">
-          <input formControlName="name" placeholder="Nom (ex: DéchetsChimiques) - pas d'espaces" />
-          <button type="button" class="btn small" (click)="suggestImpactLevel()">Suggérer</button>
+          <div *ngIf="treatmentError" class="alert alert-error" role="alert">
+            <div class="alert-icon-wrapper">
+              <svg class="alert-icon" viewBox="0 0 24 24" width="20" height="20">
+                <path fill="currentColor" d="M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z"/>
+              </svg>
+            </div>
+            <div class="alert-content">
+              <h4 class="alert-title">Erreur de recherche</h4>
+              <p>{{ treatmentError }}</p>
+            </div>
+            <button class="alert-close" (click)="treatmentError = ''" aria-label="Fermer">
+              <svg viewBox="0 0 24 24" width="16" height="16">
+                <path fill="currentColor" d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div *ngIf="treatmentResponse" class="results-section">
+            <div class="results-header">
+              <h2 class="results-title">Résultats des traitements</h2>
+              <div class="results-count">{{ getTreatmentKeys().length }} traitement(s) trouvé(s)</div>
+            </div>
+            
+            <div class="treatments-grid">
+              <div *ngFor="let tr of getTreatmentKeys()" class="treatment-card">
+                <div class="treatment-header">
+                  <h3 class="treatment-name">{{ tr }}</h3>
+                </div>
+                
+                <div class="treatment-info">
+                  <div class="info-grid">
+                    <div *ngFor="let prop of getTreatmentProps(tr)" class="info-item">
+                      <div class="info-label-wrapper">
+                        <span class="info-label">{{ prop.key }}</span>
+                      </div>
+                      <span class="info-value">{{ prop.value }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <input formControlName="niveauImpact" placeholder="Niveau (ex: faible|moyen|élevé)" />
-        <button class="btn" type="submit" [disabled]="impactForm.invalid">Créer</button>
-      </form>
-      <div class="ai-suggestion" *ngIf="impactSuggestion">
-        Suggestion IA: <strong>{{ impactSuggestion.niveau }}</strong>
-        <span class="muted">({{ impactSuggestion.confidence }})</span>
-        <button class="btn ghost small" (click)="acceptSuggestion()">Accepter</button>
-      </div>
-      <div class="field-error" *ngIf="impactForm.get('name')?.invalid && (impactForm.get('name')?.touched || impactForm.get('name')?.dirty)">
-        Le nom est requis et ne doit pas contenir d'espaces.
-      </div>
 
-      <ul class="item-list">
-        <li *ngFor="let i of impacts">
-          <div *ngIf="!editingImpact || editingImpact.name !== i.name">
-            <strong>{{ i.name }}</strong>
-            <span class="muted">{{ i.niveauImpact }}</span>
-            <button (click)="requestDelete('impact', i.name)">Supprimer</button>
-            <button (click)="startEditImpact(i)">Éditer</button>
+        <form [formGroup]="traitementForm" class="create-form" (ngSubmit)="createTraitement()">
+          <div class="form-row">
+            <div class="input-group">
+              <input formControlName="name" placeholder="Nom (ex: Insuline) - pas d'espaces" class="form-input" />
+              <div class="input-decoration"></div>
+            </div>
+            <div class="input-group">
+              <input formControlName="label" placeholder="Label (aNomT) - affichage" class="form-input" />
+              <div class="input-decoration"></div>
+            </div>
+            <button class="btn-primary" type="submit" [disabled]="traitementForm.invalid">Créer</button>
           </div>
-          <div *ngIf="editingImpact && editingImpact.name === i.name" class="edit-row">
-            <input [(ngModel)]="editingImpact.niveauImpact" placeholder="Niveau" />
-            <button (click)="saveImpactEdit()">Enregistrer</button>
-            <button (click)="cancelEditImpact()" class="ghost">Annuler</button>
+        </form>
+        <div class="field-error" *ngIf="traitementForm.get('name')?.invalid && (traitementForm.get('name')?.touched || traitementForm.get('name')?.dirty)">
+          Le nom est requis et ne doit pas contenir d'espaces.
+        </div>
+
+        <div class="items-container">
+          <div *ngFor="let t of traitements" class="item-card">
+            <div class="item-header">
+              <strong class="item-name">{{ t.name }}</strong>
+              <span class="item-label">{{ t.aNomT }}</span>
+            </div>
+            <div class="item-actions">
+              <button class="btn-secondary" (click)="requestDelete('traitement', t.name)">Supprimer</button>
+            </div>
           </div>
-        </li>
-      </ul>
+        </div>
+      </div>
     </section>
   </div>
-
-  <!-- Recherche sémantique dédiée aux Impacts -->
-  <section class="manage-box">
-    <h3>Recherche sémantique (Impacts)</h3>
-    <div class="semantic-row">
-  <input [(ngModel)]="semanticQuestion" placeholder='Posez une question (ex: Quel est le niveau pour DéchetsChimiques)' />
-      <button class="btn" (click)="askImpact()" [disabled]="semanticLoading">Rechercher</button>
-      <button class="btn ghost" (click)="clearSemantic()">Effacer</button>
-    </div>
-    <div *ngIf="semanticLoading" class="muted">Recherche en cours…</div>
-
-    <div *ngIf="semanticSparql" class="sparql-box">
-      <h4>Requête SPARQL générée</h4>
-      <pre>{{ semanticSparql }}</pre>
-    </div>
-
-    <div *ngIf="semanticResponse" class="results-box">
-      <h4>Résultats</h4>
-      <!-- If Fuseki JSON bindings structure exists, show a friendly table -->
-      <div *ngIf="semanticResponse.results && semanticResponse.results.bindings">
-        <table class="result-table">
-          <thead>
-            <tr>
-              <th *ngFor="let v of (semanticResponse.head?.vars || [])">{{ v }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let row of semanticResponse.results.bindings">
-              <td *ngFor="let v of (semanticResponse.head?.vars || [])">{{ row[v]?.value }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div *ngIf="!(semanticResponse.results && semanticResponse.results.bindings)">
-        <pre>{{ semanticResponse | json }}</pre>
-      </div>
-    </div>
-  </section>
 
   <!-- Inline delete confirmation -->
-  <div *ngIf="pendingDelete" class="confirm-box">
-    <p>Confirmer la suppression de {{ pendingDelete.type }} '<strong>{{ pendingDelete.name }}</strong>' ?</p>
-    <button class="btn" (click)="confirmDelete()">Confirmer</button>
-    <button class="btn ghost" (click)="cancelDelete()">Annuler</button>
+  <div *ngIf="pendingDelete" class="confirm-overlay">
+    <div class="confirm-box">
+      <h3>Confirmation de suppression</h3>
+      <p>Confirmer la suppression de {{ pendingDelete.type }} '<strong>{{ pendingDelete.name }}</strong>' ?</p>
+      <div class="confirm-actions">
+        <button class="btn-danger" (click)="confirmDelete()">Confirmer</button>
+        <button class="btn-secondary" (click)="cancelDelete()">Annuler</button>
+      </div>
+    </div>
   </div>
-
-  <!-- AI suggestions removed -->
 </div>

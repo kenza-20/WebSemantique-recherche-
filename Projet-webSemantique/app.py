@@ -85,24 +85,58 @@ def ask_ollama(question: str) -> str:
     """
     try:
         context = """
-        Je travaille avec une ontologie médicale qui a la structure suivante:
-        - Les patients ont les propriétés: aNom, aEmail, aGroupeSanguin, âgePatient, aPoids, aTaille, aSexe, aTéléphone, souffreDe
-        - Les patients connus sont: Ali, Lina, Said
+        Je travaille avec une ontologie médicale avec la structure suivante :
+- Les patients ont les propriétés : aNom, aEmail, aGroupeSanguin, âgePatient, aPoids, aTaille, aSexe, aTéléphone, souffreDe
+- Les patients connus sont : Ali, Lina, Said
 
-        Exemple de requête SPARQL valide:
-        PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
-        SELECT ?aGroupeSanguin ?âgePatient WHERE {
-          untitled-ontology-5:Ali untitled-ontology-5:aGroupeSanguin ?aGroupeSanguin .
-          untitled-ontology-5:Ali untitled-ontology-5:âgePatient ?âgePatient .
-        }
+Voici des exemples de requêtes SPARQL valides pour différents types de questions :
 
-        Important:
-        - Toujours préfixer les propriétés et les noms de patients avec 'untitled-ontology-5:'
-        - Utiliser des points '.' à la fin de chaque triplet
-        - Pas d'opérateurs '||' dans les requêtes
-        - Une ligne par triplet
+Exemple 1 – 1 patient, 1 propriété :
+Question : Quel est le groupe sanguin de Ali ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?aGroupeSanguin WHERE {
+  untitled-ontology-5:Ali untitled-ontology-5:aGroupeSanguin ?aGroupeSanguin .
+}
 
-        Génère une requête SPARQL pour répondre à la question. Retourne uniquement la requête SPARQL.
+Exemple 2 – Multi-patients, même propriété :
+Question : Quel est le groupe sanguin de Lina et Ali ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?aGroupeSanguin_Ali ?aGroupeSanguin_Lina WHERE {
+  untitled-ontology-5:Ali untitled-ontology-5:aGroupeSanguin ?aGroupeSanguin_Ali .
+  untitled-ontology-5:Lina untitled-ontology-5:aGroupeSanguin ?aGroupeSanguin_Lina .
+}
+
+Exemple 3 – 1 patient, plusieurs propriétés :
+Question : Quel est le groupe sanguin et l'âge de Ali ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?aGroupeSanguin ?âgePatient WHERE {
+  untitled-ontology-5:Ali untitled-ontology-5:aGroupeSanguin ?aGroupeSanguin .
+  untitled-ontology-5:Ali untitled-ontology-5:âgePatient ?âgePatient .
+}
+
+Exemple 4 – Questions mixtes (multi-patients, multi-propriétés) :
+Question : Quel est le groupe sanguin et l'âge de Lina et Ali ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?aGroupeSanguin_Ali ?âgePatient_Ali ?aGroupeSanguin_Lina ?âgePatient_Lina WHERE {
+  untitled-ontology-5:Ali untitled-ontology-5:aGroupeSanguin ?aGroupeSanguin_Ali .
+  untitled-ontology-5:Ali untitled-ontology-5:âgePatient ?âgePatient_Ali .
+  untitled-ontology-5:Lina untitled-ontology-5:aGroupeSanguin ?aGroupeSanguin_Lina .
+  untitled-ontology-5:Lina untitled-ontology-5:âgePatient ?âgePatient_Lina .
+}
+
+Important :
+- Toujours utiliser les propriétés exactes avec les accents, par exemple 'âgePatient'
+- Toujours préfixer les propriétés et les noms de patients avec 'untitled-ontology-5:'
+- Utiliser des points '.' à la fin de chaque triplet
+- Une ligne par triplet
+- Pour plusieurs patients, utiliser une variable distincte par patient (ex: ?aGroupeSanguin_Ali, ?aGroupeSanguin_Lina)
+
+Génère maintenant une requête SPARQL pour répondre à la question suivante. Retourne **uniquement la requête SPARQL**, rien d'autre.
+Question : {QUESTION}
         """
 
         prompt = f"{context}\nQuestion: {question}\nRéponse en SPARQL:"
@@ -144,6 +178,7 @@ def sanitize_ollama_sparql(sparql_query: str) -> str:
     - ajoute le PREFIX si absent
     - remplace les noms de propriétés non préfixés
     - corrige les variables invalides
+    - supprime le point final après la dernière accolade (erreur SPARQL)
     """
     if not sparql_query:
         return sparql_query
@@ -166,90 +201,110 @@ def sanitize_ollama_sparql(sparql_query: str) -> str:
     # Normaliser les guillemets
     q = q.replace('“', '"').replace('”', '"').replace("’", "'")
 
+    # 🚫 Supprimer le point final après la dernière accolade (erreur SPARQL)
+    q = re.sub(r'\}\s*\.\s*$', '}', q)
+
     return q
 
+
 # --------------------- Génération SPARQL multi-patients/propriétés ---------------------
+# --------------------- Génération SPARQL via Ollama ---------------------
 def question_to_sparql(question: str):
     """
     Convertit une question en requêtes SPARQL multi-patients / multi-propriétés.
-    Gère les cas où une seule propriété concerne plusieurs patients.
+    1️⃣ Tente d'abord de générer la requête via Ollama
+    2️⃣ Si échec, retombe sur la logique classique de détection des propriétés/patients
     """
     if not question.strip():
         return None
 
-    q_norm = question.lower()
+    print("\n🧠 Envoi à Ollama pour question patient...")
+    print(f"👉 Question: {question}\n")
 
-    # 1️⃣ Détection des patients
-    known_names = ["lina", "ali", "said"]
-    patients_positions = {}
-    for name in known_names:
-        pos = q_norm.find(name)
-        if pos != -1:
-            patients_positions[name.capitalize()] = pos
+    # 🧠 Étape 1 : tentative de génération via Ollama
+    sparql_query = ask_ollama(question)
 
-    # Si aucun patient trouvé, utiliser spaCy
-    if not patients_positions:
-        doc = nlp(question)
-        for ent in doc.ents:
-            if ent.label_ == "PER":
-                patients_positions[ent.text.strip().capitalize()] = q_norm.find(ent.text.lower())
+    if not sparql_query:
+        print("⚠️ Ollama n’a pas généré de requête SPARQL. Tentative de fallback (méthode classique)...")
 
-    if not patients_positions:
-        return None
+        # 🧩 Fallback : génération classique
+        q_norm = question.lower()
 
-    # 2️⃣ Détection des propriétés (avec leur position)
-    detected_props_positions = []
-    for prop, keywords in PROPERTY_MAP.items():
-        for keyword in keywords:
-            for match in re.finditer(re.escape(keyword), q_norm):
-                detected_props_positions.append({
-                    "prop": prop,
-                    "pos": match.start()
-                })
+        # 1️⃣ Détection des patients
+        known_names = ["lina", "ali", "said"]
+        patients_positions = {}
+        for name in known_names:
+            pos = q_norm.find(name)
+            if pos != -1:
+                patients_positions[name.capitalize()] = pos
 
-    if not detected_props_positions:
-        return None
+        # Si aucun patient trouvé → spaCy
+        if not patients_positions:
+            doc = nlp(question)
+            for ent in doc.ents:
+                if ent.label_ == "PER":
+                    patients_positions[ent.text.strip().capitalize()] = q_norm.find(ent.text.lower())
 
-    # 3️⃣ Association propriété → patient
-    patient_props_map = {patient: [] for patient in patients_positions}
+        if not patients_positions:
+            return None
 
-    if len(detected_props_positions) == 1 and len(patients_positions) > 1:
-        # ✅ Une seule propriété mais plusieurs patients → appliquer à tous
-        single_prop = detected_props_positions[0]["prop"]
-        for patient in patient_props_map:
-            patient_props_map[patient].append(single_prop)
-    else:
-        # Cas normal : associer chaque propriété au patient le plus proche
-        for item in detected_props_positions:
-            prop_pos = item["pos"]
-            closest_patient = None
-            min_distance = float('inf')
-            for patient, patient_pos in patients_positions.items():
-                distance = abs(prop_pos - patient_pos)
-                if distance < min_distance:
-                    min_distance = distance
-                    closest_patient = patient
-            if closest_patient:
-                patient_props_map[closest_patient].append(item["prop"])
+        # 2️⃣ Détection des propriétés
+        detected_props_positions = []
+        for prop, keywords in PROPERTY_MAP.items():
+            for keyword in keywords:
+                for match in re.finditer(re.escape(keyword), q_norm):
+                    detected_props_positions.append({"prop": prop, "pos": match.start()})
 
-    # Supprimer les patients sans propriétés
-    patient_props_map = {p: props for p, props in patient_props_map.items() if props}
+        if not detected_props_positions:
+            return None
 
-    # 4️⃣ Génération de la requête SPARQL
-    select_vars = []
-    triple_patterns = []
+        # 3️⃣ Association propriété → patient
+        patient_props_map = {patient: [] for patient in patients_positions}
 
-    for patient, props in patient_props_map.items():
-        for prop in props:
-            var_name = f"?{prop}_{patient}" if len(patients_positions) > 1 else f"?{prop}"
-            select_vars.append(var_name)
-            triple_patterns.append(f"untitled-ontology-5:{patient} untitled-ontology-5:{prop} {var_name} .")
+        if len(detected_props_positions) == 1 and len(patients_positions) > 1:
+            # ✅ Une seule propriété mais plusieurs patients → appliquer à tous
+            single_prop = detected_props_positions[0]["prop"]
+            for patient in patient_props_map:
+                patient_props_map[patient].append(single_prop)
+        else:
+            # Cas normal : associer chaque propriété au patient le plus proche
+            for item in detected_props_positions:
+                prop_pos = item["pos"]
+                closest_patient = None
+                min_distance = float('inf')
+                for patient, patient_pos in patients_positions.items():
+                    distance = abs(prop_pos - patient_pos)
+                    if distance < min_distance:
+                        min_distance = distance
+                        closest_patient = patient
+                if closest_patient:
+                    patient_props_map[closest_patient].append(item["prop"])
 
-    select_vars_str = " ".join(select_vars)
-    triple_patterns_str = "\n  ".join(triple_patterns)
+        # Supprimer les patients sans propriétés
+        patient_props_map = {p: props for p, props in patient_props_map.items() if props}
 
-    sparql_query = f"{PREFIX}\nSELECT {select_vars_str} WHERE {{\n  {triple_patterns_str}\n}}"
+        # 4️⃣ Génération de la requête SPARQL
+        select_vars = []
+        triple_patterns = []
+
+        for patient, props in patient_props_map.items():
+            for prop in props:
+                var_name = f"?{prop}_{patient}" if len(patients_positions) > 1 else f"?{prop}"
+                select_vars.append(var_name)
+                triple_patterns.append(f"untitled-ontology-5:{patient} untitled-ontology-5:{prop} {var_name} .")
+
+        select_vars_str = " ".join(select_vars)
+        triple_patterns_str = "\n  ".join(triple_patterns)
+        sparql_query = f"{PREFIX}\nSELECT {select_vars_str} WHERE {{\n  {triple_patterns_str}\n}}"
+
+    # 🖨️ Affichage final (Ollama ou fallback)
+    print("📄 Requête finale (Ollama ou fallback) :")
+    print("----------------------------------------")
+    print(sparql_query)
+    print("----------------------------------------\n")
+
     return [{"patient": "multi", "query": sparql_query.strip()}]
+
 
 
 # --------------------- Interroger Fuseki ---------------------
@@ -278,44 +333,6 @@ def query_fuseki(sparql_query: str):
     except Exception as e:
         print(f"❌ Erreur Fuseki : {e}")
         return []
-
-
-def ask_fuseki(sparql_query: str):
-    """
-    Execute an ASK query against Fuseki and return True/False or None on error.
-    """
-    try:
-        fuseki = SPARQLWrapper(FUSEKI_ENDPOINT)
-        fuseki.setQuery(sparql_query)
-        fuseki.setReturnFormat(JSON)
-        res = fuseki.query().convert()
-        # ASK responses are returned as { 'boolean': true/false }
-        if isinstance(res, dict) and 'boolean' in res:
-            return bool(res['boolean'])
-        return None
-    except Exception as e:
-        print(f"❌ ask_fuseki error: {e}")
-        return None
-
-
-def update_fuseki(sparql_update: str):
-    """
-    Execute a SPARQL UPDATE (INSERT/DELETE) against Fuseki.
-    Returns True on success, False on failure.
-    """
-    try:
-        # Fuseki typically exposes an /update endpoint for updates
-        update_endpoint = FUSEKI_ENDPOINT.replace('/sparql', '/update')
-        # POST form param 'update' is accepted by Fuseki
-        resp = requests.post(update_endpoint, data={'update': sparql_update}, timeout=10)
-        if resp.status_code in (200, 204):
-            return True
-        print(f"❌ update_fuseki failed ({resp.status_code}): {resp.text}")
-        # Some Fuseki setups may still return 200 with textual body; treat 200 as success above
-        return False
-    except Exception as e:
-        print(f"❌ update_fuseki error: {e}")
-        return False
 
 # --------------------- Routes Flask ---------------------
 @app.route('/')
@@ -350,6 +367,474 @@ def ask():
         "SPARQL": sparql_list,
         "response": all_responses
     })
+
+
+# --------------------- Dictionnaire propriétés pour ExamenMedical ---------------------
+EXAM_PROPERTY_MAP = {
+    "idExamen": ["id examen", "numéro examen", "code examen"],
+    "typeExamen": ["type examen", "nature examen", "genre examen"],
+    "dateExamen": ["date examen", "date du test", "date de réalisation"],
+    "résultat": ["résultat examen", "résultat", "conclusion"],
+    "valeurNormale": ["valeur normale", "norme", "valeur standard"],
+    "valeurMesuree": ["valeur mesurée", "mesure", "valeur obtenue"],
+    "unité": ["unité", "unités", "mesure en"],
+    "urgent": ["urgent", "prioritaire", "urgence"],
+    "coût": ["coût", "prix", "tarif"],
+    "laboratoire": ["laboratoire", "centre médical", "clinique"],
+    "effectuéSur": ["effectué sur", "patient", "réalisé sur"],
+    "détecte": ["détecte", "diagnostic", "maladie détectée"]
+}
+
+PREFIX = """PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>"""
+
+# --------------------- Fonction Ollama ---------------------
+def ask_ollama_exam(question: str) -> str:
+    try:
+        context = """
+Je travaille avec une ontologie médicale contenant des examens médicaux :
+- Les examens ont les propriétés : idExamen, typeExamen, dateExamen, résultat, valeurNormale, valeurMesuree, unité, urgent, coût, laboratoire, effectuéSur, détecte
+- Les examens connus sont : ExamCliniqueMohamed, ExamEchoLina, ExamIRMKenza, ExamSanguinAli
+
+Voici des exemples de requêtes SPARQL valides pour différents types de questions :
+
+Exemple 1 – 1 examen, 1 propriété :
+Question : Quel est le type de l'Examen1 ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?typeExamen WHERE {
+  untitled-ontology-5:Examen1 untitled-ontology-5:typeExamen ?typeExamen .
+}
+
+Exemple 2 – Multi-examens, même propriété :
+Question : Quel est le type des ExamEchoLina et ExamSanguinAli ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?typeExamen_ExamEchoLina ?typeExamen_ExamSanguinAli WHERE {
+  untitled-ontology-5:ExamEchoLina untitled-ontology-5:typeExamen ?typeExamen_ExamEchoLina .
+  untitled-ontology-5:ExamSanguinAli untitled-ontology-5:typeExamen ?typeExamen_ExamSanguinAli .
+}
+
+Exemple 3 – 1 examen, plusieurs propriétés :
+Question : Quel est le type et le résultat de ExamIRMKenza ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?typeExamen ?résultat WHERE {
+  untitled-ontology-5:ExamIRMKenza untitled-ontology-5:typeExamen ?typeExamen .
+  untitled-ontology-5:ExamIRMKenza untitled-ontology-5:résultat ?résultat .
+}
+
+Exemple 4 – Questions mixtes (multi-examens, multi-propriétés) :
+Question : Quel est le type et le résultat de ExamEchoLina et ExamSanguinAli ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?typeExamen_ExamEchoLina ?résultat_ExamEchoLina ?typeExamen_ExamSanguinAli ?résultat_ExamSanguinAli WHERE {
+  untitled-ontology-5:ExamEchoLina untitled-ontology-5:typeExamen ?typeExamen_ExamEchoLina .
+  untitled-ontology-5:ExamEchoLina untitled-ontology-5:résultat ?résultat_ExamEchoLina .
+  untitled-ontology-5:ExamSanguinAli untitled-ontology-5:typeExamen ?typeExamen_ExamSanguinAli .
+  untitled-ontology-5:ExamSanguinAli untitled-ontology-5:résultat ?résultat_ExamSanguinAli .
+}
+
+Important :
+- Toujours préfixer les propriétés et les noms d'examen avec 'untitled-ontology-5:'
+- Utiliser des points '.' à la fin de chaque triplet
+- Une ligne par triplet
+- Pour plusieurs examens, utiliser une variable distincte par examen (ex: ?typeExamen_ExamEchoLina, ?résultat_ExamEchoLina)
+
+Génère maintenant une requête SPARQL pour répondre à la question suivante. Retourne **uniquement la requête SPARQL**, rien d'autre.
+Question : {QUESTION}
+"""
+
+        prompt = f"{context}\nQuestion: {question}\nRéponse en SPARQL:"
+        print("\n🧠 Envoi à Ollama pour examen médical...")
+        print(f"👉 Question: {question}\n")
+
+        response = requests.post(
+            'http://localhost:11434/api/generate',
+            json={"model": "llama3", "prompt": prompt, "stream": False}
+        )
+
+        if response.status_code == 200:
+            sparql_query = response.json()["response"].strip()
+            sparql_query = sanitize_ollama_sparql_exam(sparql_query)
+            return sparql_query
+        else:
+            print(f"❌ Erreur Ollama: {response.status_code}")
+            return None
+    except Exception as e:
+        print(f"❌ Erreur lors de l'appel à Ollama: {e}")
+        return None
+
+# --------------------- Nettoyage SPARQL ---------------------
+def sanitize_ollama_sparql_exam(sparql_query: str) -> str:
+    if not sparql_query:
+        return sparql_query
+    q = sparql_query.strip()
+    if "PREFIX" not in q.upper():
+        q = PREFIX + "\n" + q
+    for prop in EXAM_PROPERTY_MAP.keys():
+        pattern = rf'(?<![:\w?-]){re.escape(prop)}(?![:\w?-])'
+        replace = f"untitled-ontology-5:{prop}"
+        q = re.sub(pattern, replace, q)
+    q = re.sub(r'\?([\w-]+)', lambda m: '?' + m.group(1).replace('-', '_'), q)
+    q = q.replace('“', '"').replace('”', '"').replace("’", "'")
+
+    # 🚫 Supprimer le point final après la dernière accolade (erreur SPARQL)
+    q = re.sub(r'\}\s*\.\s*$', '}', q)
+
+    return q
+
+
+# --------------------- Génération SPARQL multi-examens/propriétés ---------------------
+# --------------------- Génération SPARQL via Ollama ---------------------
+def question_to_sparql_exam(question: str):
+    if not question.strip():
+        return None
+
+    print("\n🧠 Envoi à Ollama pour examen médical...")
+    print(f"👉 Question: {question}\n")
+
+    # Appel à Ollama pour générer la requête SPARQL
+    sparql_query = ask_ollama_exam(question)
+
+    if not sparql_query:
+        print("⚠️ Ollama n’a pas généré de requête SPARQL. Tentative de fallback (méthode classique)...")
+        # Si Ollama échoue, on retombe sur la logique classique de détection de propriétés
+        q_norm = question.lower()
+        known_exams = ["examclinique", "examecho", "examirm", "examsanguin"]
+        exams_positions = {}
+        for name in known_exams:
+            pos = q_norm.find(name)
+            if pos != -1:
+                exams_positions[name.capitalize()] = pos
+
+        if not exams_positions:
+            return None
+
+        detected_props_positions = []
+        for prop, keywords in EXAM_PROPERTY_MAP.items():
+            for keyword in keywords:
+                for match in re.finditer(re.escape(keyword), q_norm):
+                    detected_props_positions.append({"prop": prop, "pos": match.start()})
+
+        if not detected_props_positions:
+            return None
+
+        exam_props_map = {exam: [] for exam in exams_positions}
+
+        for item in detected_props_positions:
+            prop_pos = item["pos"]
+            closest_exam = None
+            min_distance = float('inf')
+            for exam, exam_pos in exams_positions.items():
+                distance = abs(prop_pos - exam_pos)
+                if distance < min_distance:
+                    min_distance = distance
+                    closest_exam = exam
+            if closest_exam:
+                exam_props_map[closest_exam].append(item["prop"])
+
+        exam_props_map = {e: props for e, props in exam_props_map.items() if props}
+
+        select_vars = []
+        triple_patterns = []
+
+        for exam, props in exam_props_map.items():
+            for prop in props:
+                var_name = f"?{prop}_{exam}" if len(exams_positions) > 1 else f"?{prop}"
+                select_vars.append(var_name)
+                triple_patterns.append(f"untitled-ontology-5:{exam} untitled-ontology-5:{prop} {var_name} .")
+
+        select_vars_str = " ".join(select_vars)
+        triple_patterns_str = "\n  ".join(triple_patterns)
+        sparql_query = f"{PREFIX}\nSELECT {select_vars_str} WHERE {{\n  {triple_patterns_str}\n}}"
+
+    print("📄 Requête finale (Ollama ou fallback) :")
+    print("----------------------------------------")
+    print(sparql_query)
+    print("----------------------------------------\n")
+
+    return [{"examen": "multi", "query": sparql_query.strip()}]
+
+
+# --------------------- Interroger Fuseki ---------------------
+def query_fuseki_exam(sparql_query: str):
+    try:
+        print("🚀 Envoi de la requête à Fuseki pour examen médical :")
+        print(sparql_query)
+        print("-----------------------------------------------------")
+
+        fuseki = SPARQLWrapper(FUSEKI_ENDPOINT)
+        fuseki.setQuery(sparql_query)
+        fuseki.setReturnFormat(JSON)
+        results = fuseki.query().convert()
+
+        print("✅ Réponse Fuseki brute :", json.dumps(results, indent=2, ensure_ascii=False))
+        print("-----------------------------------------------------")
+
+        values = []
+        for binding in results["results"]["bindings"]:
+            record = {}
+            for var, val in binding.items():
+                record[var] = val["value"]
+            values.append(record)
+
+        return values
+    except Exception as e:
+        print(f"❌ Erreur Fuseki : {e}")
+        return []
+
+# --------------------- Routes Flask pour ExamenMedical ---------------------
+@app.route("/ask_exam", methods=["POST"])
+def ask_exam():
+    data = request.get_json()
+    if not data or "question" not in data:
+        return jsonify({"error": "Le champ 'question' est requis."}), 400
+
+    question = data["question"].strip()
+    if not question:
+        return jsonify({"error": "La question ne peut pas être vide."}), 400
+
+    sparql_queries = question_to_sparql_exam(question)
+    if not sparql_queries:
+        return jsonify({"error": "Je ne comprends pas la question."}), 400
+
+    all_responses = {}
+    sparql_list = []
+
+    for entry in sparql_queries:
+        query = entry["query"]
+        sparql_list.append(query)
+        res = query_fuseki_exam(query)
+        all_responses = res if res else "Aucune donnée trouvée."
+
+    return jsonify({
+        "question": question,
+        "SPARQL": sparql_list,
+        "response": all_responses
+    })
+
+
+# ---------------------traitements ---------------------
+# --------------------- Map des propriétés des traitements ---------------------
+TRAITEMENT_PROPERTY_MAP = {
+    "aNomT": ["nom", "nom du traitement", "traitement"],
+    "dosage": ["dosage", "quantité", "dose"],
+    "duréeTraitement": ["durée", "durée du traitement", "temps de traitement"],
+    "fréquence": ["fréquence", "nombre de fois", "intervalle"],
+    "typeTraitement": ["type", "type de traitement", "classe"],
+    # Object properties
+    "traite": ["traite", "agit sur", "soigne"],
+    "prescritPour": ["prescrit pour", "indiqué pour", "contre", "pour"]
+}
+
+# --------------------- Fonction Ollama pour Traitement ---------------------
+def ask_ollama_traitement(question: str) -> str:
+    """
+    Envoie la question à Ollama et retourne uniquement la requête SPARQL.
+    """
+    try:
+        context = """
+Je travaille avec une ontologie médicale contenant des traitements :
+- Les traitements ont les propriétés : aNomT, dosage, duréeTraitement, fréquence, typeTraitement
+- Les traitements connus sont : Antihypertenseur, Dialyse, Ventoline, Paracétamol, Insuline, DouleurAbdominale
+
+Voici des exemples de requêtes SPARQL valides pour différents types de questions :
+
+Exemple 1 – 1 traitement, 1 propriété :
+Question : Quel est le dosage de Antihypertenseur ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?dosage WHERE {
+  untitled-ontology-5:Antihypertenseur untitled-ontology-5:dosage ?dosage .
+}
+
+Exemple 2 – Multi-traitements, même propriété :
+Question : Quel est le dosage de Ventoline et Insuline ?
+Requête SPARQL :
+PREFIX untitled-ontology-5: <http://www.semanticweb.org/riadh/ontologies/2025/8/untitled-ontology-5#>
+SELECT ?dosage_Ventoline ?dosage_Insuline WHERE {
+  untitled-ontology-5:Ventoline untitled-ontology-5:dosage ?dosage_Ventoline .
+  untitled-ontology-5:Insuline untitled-ontology-5:dosage ?dosage_Insuline .
+}
+
+Important :
+- Toujours préfixer les propriétés et les noms de traitement avec 'untitled-ontology-5:'
+- Utiliser des points '.' à la fin de chaque triplet
+- Une ligne par triplet
+- Pour plusieurs traitements, utiliser une variable distincte par traitement
+
+Retourne uniquement la requête SPARQL, rien d'autre.
+"""
+        prompt = f"{context}\nQuestion: {question}\nRéponse en SPARQL:"
+
+        print("\n🧠 Envoi à Ollama pour traitement médical...")
+        print(f"👉 Question: {question}\n")
+
+        response = requests.post(
+            'http://localhost:11434/api/generate',
+            json={"model": "llama3", "prompt": prompt, "stream": False}
+        )
+
+        if response.status_code == 200:
+            raw_sparql = response.json().get("response", "").strip()
+            sparql_query = sanitize_ollama_sparql_traitement(raw_sparql)
+            if sparql_query:
+                return sparql_query
+            else:
+                print("⚠️ Ollama n’a pas généré de SPARQL valide.")
+                return None
+        else:
+            print(f"❌ Erreur Ollama: {response.status_code}")
+            return None
+
+    except Exception as e:
+        print(f"❌ Erreur lors de l'appel à Ollama: {e}")
+        return None
+
+
+# --------------------- Nettoyage SPARQL Traitement ---------------------
+def sanitize_ollama_sparql_traitement(sparql_query: str) -> str:
+    if not sparql_query:
+        return sparql_query
+    q = sparql_query.strip()
+    if "PREFIX" not in q.upper():
+        q = PREFIX + "\n" + q
+    for prop in TRAITEMENT_PROPERTY_MAP.keys():
+        pattern = rf'(?<![:\w?-]){re.escape(prop)}(?![:\w?-])'
+        replace = f"untitled-ontology-5:{prop}"
+        q = re.sub(pattern, replace, q)
+    q = re.sub(r'\?([\w-]+)', lambda m: '?' + m.group(1).replace('-', '_'), q)
+    q = q.replace('“', '"').replace('”', '"').replace("’", "'")
+    q = re.sub(r'\}\s*\.\s*$', '}', q)
+    return q
+
+# --------------------- Génération SPARQL multi-traitements/propriétés ---------------------
+def question_to_sparql_traitement(question: str):
+    if not question.strip():
+        return None
+
+    print("\n🧠 Envoi à Ollama pour traitement médical...")
+    print(f"👉 Question: {question}\n")
+
+    sparql_query = ask_ollama_traitement(question)
+
+    if not sparql_query:
+        print("⚠️ Ollama n’a pas généré de requête SPARQL. Tentative de fallback...")
+
+        q_norm = question.lower()
+        known_treatments = ["antihypertenseur", "dialyse", "ventoline", "paracétamol", "insuline", "douleurabdominale"]
+        treatments_positions = {}
+        for name in known_treatments:
+            pos = q_norm.find(name)
+            if pos != -1:
+                treatments_positions[name.capitalize()] = pos
+
+        if not treatments_positions:
+            return None
+
+        detected_props_positions = []
+        for prop, keywords in TRAITEMENT_PROPERTY_MAP.items():
+            for keyword in keywords:
+                for match in re.finditer(re.escape(keyword), q_norm):
+                    detected_props_positions.append({"prop": prop, "pos": match.start()})
+
+        if not detected_props_positions:
+            return None
+
+        treatment_props_map = {t: [] for t in treatments_positions}
+
+        for item in detected_props_positions:
+            prop_pos = item["pos"]
+            closest_treatment = None
+            min_distance = float('inf')
+            for t, t_pos in treatments_positions.items():
+                distance = abs(prop_pos - t_pos)
+                if distance < min_distance:
+                    min_distance = distance
+                    closest_treatment = t
+            if closest_treatment:
+                treatment_props_map[closest_treatment].append(item["prop"])
+
+        treatment_props_map = {t: props for t, props in treatment_props_map.items() if props}
+
+        select_vars = []
+        triple_patterns = []
+
+        for t, props in treatment_props_map.items():
+            for prop in props:
+                var_name = f"?{prop}_{t}" if len(treatments_positions) > 1 else f"?{prop}"
+                select_vars.append(var_name)
+                triple_patterns.append(f"untitled-ontology-5:{t} untitled-ontology-5:{prop} {var_name} .")
+
+        select_vars_str = " ".join(select_vars)
+        triple_patterns_str = "\n  ".join(triple_patterns)
+        sparql_query = f"{PREFIX}\nSELECT {select_vars_str} WHERE {{\n  {triple_patterns_str}\n}}"
+
+    print("📄 Requête finale (Ollama ou fallback) :")
+    print("----------------------------------------")
+    print(sparql_query)
+    print("----------------------------------------\n")
+
+    return [{"traitement": "multi", "query": sparql_query.strip()}]
+
+# --------------------- Interroger Fuseki Traitement ---------------------
+def query_fuseki_traitement(sparql_query: str):
+    try:
+        print("🚀 Envoi de la requête à Fuseki pour traitement médical :")
+        print(sparql_query)
+        print("-----------------------------------------------------")
+
+        fuseki = SPARQLWrapper(FUSEKI_ENDPOINT)
+        fuseki.setQuery(sparql_query)
+        fuseki.setReturnFormat(JSON)
+        results = fuseki.query().convert()
+
+        print("✅ Réponse Fuseki brute :", json.dumps(results, indent=2, ensure_ascii=False))
+        print("-----------------------------------------------------")
+
+        values = []
+        for binding in results["results"]["bindings"]:
+            record = {}
+            for var, val in binding.items():
+                record[var] = val["value"]
+            values.append(record)
+
+        return values
+    except Exception as e:
+        print(f"❌ Erreur Fuseki : {e}")
+        return []
+
+# --------------------- Route Flask Traitement ---------------------
+@app.route("/ask_traitement", methods=["POST"])
+def ask_traitement():
+    data = request.get_json()
+    if not data or "question" not in data:
+        return jsonify({"error": "Le champ 'question' est requis."}), 400
+
+    question = data["question"].strip()
+    if not question:
+        return jsonify({"error": "La question ne peut pas être vide."}), 400
+
+    sparql_queries = question_to_sparql_traitement(question)
+    if not sparql_queries:
+        return jsonify({"error": "Je ne comprends pas la question."}), 400
+
+    all_responses = {}
+    sparql_list = []
+
+    for entry in sparql_queries:
+        query = entry["query"]
+        sparql_list.append(query)
+        res = query_fuseki_traitement(query)
+        all_responses = res if res else "Aucune donnée trouvée."
+
+    return jsonify({
+        "question": question,
+        "SPARQL": sparql_list,
+        "response": all_responses
+    })
+
 
 
 

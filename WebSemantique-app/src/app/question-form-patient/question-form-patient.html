@@ -16,9 +16,9 @@
       <div class="input-wrapper">
         <input
           type="text"
-          name="question"
-          [(ngModel)]="question"
-          placeholder="Exemple: Quel est le groupe sanguin de Ali ?"
+          [value]="question"
+          (input)="question = $any($event.target).value"
+          placeholder="Exemple: Quel est le groupe sanguin de Said et l'âge de Lina ?"
           [disabled]="loading"
           class="search-input"
           aria-label="Question sur les patients"

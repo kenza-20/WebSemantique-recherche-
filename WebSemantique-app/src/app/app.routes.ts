@@ -10,6 +10,7 @@ import { ConsultationSearchComponent } from './consultation-search/consultation-
 import { ConsultationQueryComponent } from './consultation-search/consultation-query.component';
 import { OrganeQueryComponent } from './organe-search/organe-query.component';
 import { EffetSecondaireQueryComponent } from './effet-secondaire-search/effet-secondaire-query.component';
+import { QuestionFormExam } from './question-form-exam/question-form-exam';
 
 export const routes: Routes = [
   {
@@ -60,5 +61,9 @@ export const routes: Routes = [
   {
     path: 'effet-secondaire-query',
     component: EffetSecondaireQueryComponent
+  },
+      {
+    path: 'questionExamen',
+    component: QuestionFormExam
   }
 ];
